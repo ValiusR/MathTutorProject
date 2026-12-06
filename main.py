@@ -213,7 +213,7 @@ class AttemptReviewIn(BaseModel):  # administratoriaus/mokytojo rankinis įverti
     comment: Optional[str] = Field(default=None, max_length=500)
 
 
-class AttemptOwnerEditIn(BaseModel):  # savininko (mokinio) asmeninės pastabos redagavimas
+class AttemptOwnerEditIn(BaseModel):  # mokytojo pastabos prie mokinio bandymo redagavimas
     student_note: Optional[str] = Field(default=None, max_length=500)
 
 
@@ -224,7 +224,7 @@ class TopicSummary(BaseModel):  # dashboard'ui: Tema + agreguoti Task/Attempt du
     correct_count: int
 
 
-class DashboardOut(BaseModel):  # profilio panelė, sukonstruota iš User + Task + Topic + Attempt
+class DashboardOut(BaseModel):  # profilio dashboard, sukonstruota iš User + Task + Topic + Attempt
     user: UserOut
     attempts_total: int
     correct_total: int
@@ -387,6 +387,16 @@ app = FastAPI(
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 
+@app.middleware("http")
+async def frontend_cache_headers(request: Request, call_next):
+    """Leidžia naršyklei visada patikrinti, ar frontend failai nepakitę."""
+    response = await call_next(request)
+    path = request.url.path
+    if path == "/" or path.endswith((".html", ".css", ".js", ".svg", ".png", ".jpg", ".jpeg", ".webp")):
+        response.headers["Cache-Control"] = "no-cache, must-revalidate"
+    return response
+
+
 def ensure_columns():
     """Papildo jau egzistuojančią DB naujomis stulpeliais (be migracijų įrankio).
     create_all nekeičia esamų lentelių, todėl pridėtus stulpelius įtraukiame atskirai."""
@@ -489,7 +499,7 @@ def me(user: User = Depends(current_user)):
 
 
 @app.get("/users/me/dashboard", response_model=DashboardOut, tags=["Users"],
-         summary="Profilio panelė (User + Topic + Task + Attempt)", responses=R401)
+         summary="Profilio dashboard (User + Topic + Task + Attempt)", responses=R401)
 def dashboard(user: User = Depends(current_user), db: Session = Depends(get_db)):
     """Panaudojimo atvejis, kai resursas sukonstruojamas iš kelių esybių:
     naudotojas + jo bandymai + temos + užduotys (agregatai)."""
@@ -743,26 +753,21 @@ def update_attempt(attempt_id: int, body: AttemptReviewIn, _: User = Depends(tea
 
 
 @app.patch("/attempts/{attempt_id}", response_model=AttemptOut, tags=["Attempts"],
-           summary="Redaguoti savo bandymo pastabą (savininkas arba admin)",
+           summary="Redaguoti bandymo pastabą (teacher/admin)",
            responses={**R401, **R403, **R404})
-def edit_own_attempt(attempt_id: int, body: AttemptOwnerEditIn,
-                     user: User = Depends(current_user), db: Session = Depends(get_db)):
-    """Rolės vienos nepakanka: mokinys gali redaguoti TIK savo bandymą, teacher - tik savo,
-    admin - bet kurį."""
+def edit_attempt_note(attempt_id: int, body: AttemptOwnerEditIn,
+                      _: User = Depends(teacher_or_admin), db: Session = Depends(get_db)):
+    """Pastabas prie mokinio sprendimo rašo mokytojas arba administratorius."""
     a = get_attempt(db, attempt_id)
-    if a.user_id != user.id and user.role != "admin":
-        raise HTTPException(403, "Galima redaguoti tik savo bandymą")
     a.student_note = body.student_note
     db.commit(); db.refresh(a)
     return a
 
 
 @app.delete("/attempts/{attempt_id}", status_code=204, tags=["Attempts"],
-            summary="Pašalinti bandymą (savininkas arba admin)", responses={**R401, **R403, **R404})
-def delete_attempt(attempt_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
+            summary="Pašalinti bandymą (teacher/admin)", responses={**R401, **R403, **R404})
+def delete_attempt(attempt_id: int, _: User = Depends(teacher_or_admin), db: Session = Depends(get_db)):
     a = get_attempt(db, attempt_id)
-    if a.user_id != user.id and user.role != "admin":
-        raise HTTPException(403, "Šalinti galima tik savo bandymą")
     db.delete(a); db.commit()
     return Response(status_code=204)
 

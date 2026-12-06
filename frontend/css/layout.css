@@ -42,21 +42,6 @@
   color: var(--primary-600);
 }
 
-.brand-mark {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  background: var(--primary-600);
-  color: #fff;
-  font-size: 1.3rem;
-}
-
-.brand-text span {
-  color: var(--primary-600);
-}
-
 .site-nav {
   margin-inline-start: auto;
 }
@@ -237,15 +222,18 @@ body.nav-open {
   color: var(--accent-100);
 }
 
-.footer-brand .brand-text span {
-  color: var(--accent-100);
-}
-
 .footer-tagline {
   margin-top: var(--space-3);
   max-width: 34ch;
   color: var(--neutral-400);
   font-size: 0.94rem;
+}
+
+.footer-image {
+  width: 260px;
+  max-width: 100%;
+  height: auto;
+  margin-top: var(--space-4);
 }
 
 .footer-col h2 {
@@ -291,18 +279,6 @@ body.nav-open {
 .footer-col .footer-link:hover {
   color: var(--accent-100);
   text-decoration: underline;
-}
-
-.footer-bottom {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--space-2);
-  margin-top: var(--space-6);
-  padding-top: var(--space-4);
-  border-top: 1px solid rgba(148, 163, 184, 0.22);
-  color: var(--neutral-500);
-  font-size: 0.85rem;
 }
 
 /* ---------- Išdėstymo tinklelis ---------- */
@@ -509,7 +485,7 @@ body.nav-open {
   }
 
   .footer-grid {
-    grid-template-columns: 1.4fr repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .grid-4 {

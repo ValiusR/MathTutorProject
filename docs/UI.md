@@ -1,4 +1,4 @@
-# MatematikaLab – naudotojo sąsajos dokumentacija (3 laboratorinis darbas)
+# MathLearn – naudotojo sąsajos dokumentacija (3 laboratorinis darbas)
 
 Šiame dokumente aprašoma REST API (`main.py`) pagrindu sukurta vartotojo sąsaja: ekranai,
 dizaino sistema, API mapinimas, prieinamumas, paleidimas ir testavimas.
@@ -31,7 +31,7 @@ frontend/
   js/pages/ index.js topics.js topic.js task.js auth-pages.js
             dashboard.js profile.js admin-topics.js admin-tasks.js
             admin-users.js review.js
-  assets/ icons.svg favicon.svg
+  assets/ icons.svg mathlearn.png
 docs/
   UI.md
   wireframes/*.svg   # 9 ekranai × desktop + mobile
@@ -59,8 +59,8 @@ Kontrastas: pagrindinis tekstas (`#0F172A` ant `#F7F6F3`) ir antrinis tekstas
 
 ### 3.2 Šriftai
 
-- Naudojamas sisteminis šriftų rinkinys: `"Segoe UI", system-ui, -apple-system, sans-serif`.
-- Nereikia išorinių šriftų užklausų – puslapis kraunasi greičiau ir veikia be interneto.
+- Naudojamas Google Fonts šriftas **Roboto** (`400`, `500`, `700`) su sisteminiu fallback.
+  Šriftas įterpiamas per `layout.js`, kad nereikėtų kartoti `<link>` kiekviename puslapyje.
 
 ### 3.3 Tarpai, radiusai, šešėliai
 
@@ -73,12 +73,13 @@ Kontrastas: pagrindinis tekstas (`#0F172A` ant `#F7F6F3`) ir antrinis tekstas
 - Perėjimai: `150/240/420 ms` su `cubic-bezier(.22,1,.36,1)`; visur atsižvelgiama į
   `prefers-reduced-motion: reduce`.
 
-### 3.4 Ikonos
+### 3.4 Ikonos ir paveikslėliai
 
 - `assets/icons.svg` – vienas SVG sprite (`<symbol>`): meniu, uždaryti, paieška, vartotojas,
   tema, užduotis, bandymas, rodyklė, patvirtinti, ištrinti, informacija, shield, eye ir kt.
-- Dekoratyvios iliustracijos nenaudojamos – sąsaja laikoma paprasta ir lengvai skaitoma.
-  Visiems `img` vis tiek taikoma `max-width:100%; height:auto; display:block`.
+- `assets/mathlearn.png` – paprastas paveikslėlis su dideliu užrašu „MathLearn“, naudojamas
+  footer'yje. Visiems `img` taikoma `max-width:100%; height:auto; display:block`, todėl
+  paveikslėliai neviršija savo konteinerio.
 
 ## 4. Wireframe'ai
 
@@ -91,7 +92,7 @@ Kontrastas: pagrindinis tekstas (`#0F172A` ant `#F7F6F3`) ir antrinis tekstas
 | Temos detalė | [topic-detail-desktop.svg](wireframes/topic-detail-desktop.svg) | [topic-detail-mobile.svg](wireframes/topic-detail-mobile.svg) |
 | Užduotis + rezultato modalas | [task-solve-desktop.svg](wireframes/task-solve-desktop.svg) | [task-solve-mobile.svg](wireframes/task-solve-mobile.svg) |
 | Prisijungimas / registracija | [auth-desktop.svg](wireframes/auth-desktop.svg) | [auth-mobile.svg](wireframes/auth-mobile.svg) |
-| Studento panelė | [dashboard-desktop.svg](wireframes/dashboard-desktop.svg) | [dashboard-mobile.svg](wireframes/dashboard-mobile.svg) |
+| Studento dashboard | [dashboard-desktop.svg](wireframes/dashboard-desktop.svg) | [dashboard-mobile.svg](wireframes/dashboard-mobile.svg) |
 | Administravimas | [admin-manage-desktop.svg](wireframes/admin-manage-desktop.svg) | [admin-manage-mobile.svg](wireframes/admin-manage-mobile.svg) |
 | Bandymų vertinimas | [review-desktop.svg](wireframes/review-desktop.svg) | [review-mobile.svg](wireframes/review-mobile.svg) |
 | Profilis | [profile-desktop.svg](wireframes/profile-desktop.svg) | [profile-mobile.svg](wireframes/profile-mobile.svg) |
@@ -102,7 +103,7 @@ Kontrastas: pagrindinis tekstas (`#0F172A` ant `#F7F6F3`) ir antrinis tekstas
 
 - Paprastas intro blokas su pavadinimu, trumpu aprašymu ir CTA „Temos“ / „Prisijungti“.
 - `GET /topics?limit=6` – šešios temų kortelės (skeleton kol kraunama, klaidos pranešimas).
-- „Kaip veikia“ – trys žingsniai; tamsus footer su skirtingu nuorodų stiliumi.
+- Tamsus footer su skirtingu nuorodų stiliumi ir paprastu paveikslėliu su užrašu „MathLearn“.
 
 ### 5.2 Temų sąrašas (`topics.html`)
 
@@ -114,16 +115,17 @@ Kontrastas: pagrindinis tekstas (`#0F172A` ant `#F7F6F3`) ir antrinis tekstas
 
 - `GET /topics/{id}` ir `GET /topics/{id}/tasks` su `skip`, `limit`, `difficulty`,
   `max_difficulty`.
-- Filtras: `select` (tikslus lygis) + `range` (didžiausias lygis) + „Išvalyti filtrus“.
-- Užduoties kortelėje – sudėtingumo taškai, ID, nuoroda į `task.html`.
+- Filtras: vienas `select` su skaitinėmis reikšmėmis (1–3) + „Išvalyti“.
+- Užduoties kortelėje – sudėtingumo taškai, skaičius ir ID.
 
 ### 5.4 Užduotis (`task.html?topic=&task=`)
 
 - `GET /tasks/{id}` – sąlyga, sudėtingumas, temos breadcrumb.
 - Prisijungusiam: `POST /topics/{tid}/tasks/{kid}/attempts` su `text` atsakymu;
   rezultato modalas (teisingai / neteisingai) be teisingo atsakymo atskleidimo mokiniui.
-- `GET /tasks/{id}/attempts` – bandymų sąrašas; `PATCH /attempts/{id}` – asmeninė pastaba
-  (modalas su `textarea`); `DELETE /attempts/{id}` – šalinimas su patvirtinimo modalu.
+- `GET /tasks/{id}/attempts` – bandymų sąrašas; `PATCH /attempts/{id}` – mokytojo pastaba
+  (modalas su `textarea`, tik teacher/admin); `DELETE /attempts/{id}` – šalinimas su patvirtinimo
+  modalu (tik teacher/admin). Mokinys pastabų nekuria ir bandymų nešalina.
 - Teacher/admin: `GET /tasks/{id}/answer` – „Rodyti teisingą atsakymą“.
 - Svečiams rodomas prisijungimo raginys; bandymų sąrašas nededamas be žetono.
 
@@ -133,11 +135,10 @@ Kontrastas: pagrindinis tekstas (`#0F172A` ant `#F7F6F3`) ir antrinis tekstas
   (`username`, `password`) – tai atitinka `OAuth2PasswordRequestForm`.
 - Registracija: `POST /auth/register` (JSON), tada automatinis login.
 - Laukai: `text`, `password`, `password` (pakartoti), `checkbox` (prisiminti / taisyklės).
-- Inline validacija, `401/409/422` klaidos, `429` su „Retry-After“ minutes, demo paskyrų
-  užpildymas vienu paspaudimu.
+- Inline validacija, `401/409/422` klaidos, `429` su „Retry-After“ minutes.
 - „Prisiminti“: pažymėjus žetonai laikomi `localStorage`, nepažymėjus – `sessionStorage`.
 
-### 5.6 Studento panelė (`dashboard.html`)
+### 5.6 Studento dashboard (`dashboard.html`)
 
 - `GET /users/me/dashboard` + `GET /users/me`.
 - Viršutinė kortelė su vardu ir role, 4 statistikos kortelės (bandymai, teisingi, tikslumas, pradėtos temos).
@@ -184,7 +185,7 @@ Kontrastas: pagrindinis tekstas (`#0F172A` ant `#F7F6F3`) ir antrinis tekstas
 | index | `GET /topics?limit=6` | visi |
 | topics | `GET /topics?limit=100` | visi |
 | topic | `GET /topics/{id}`, `GET /topics/{id}/tasks?...` | visi |
-| task | `GET /tasks/{id}`, `GET /tasks/{id}/attempts`, `POST /topics/{tid}/tasks/{kid}/attempts`, `PATCH /attempts/{id}`, `DELETE /attempts/{id}`, `GET /tasks/{id}/answer` | prisijungę / teacher/admin (answer) |
+| task | `GET /tasks/{id}`, `GET /tasks/{id}/attempts`, `POST /topics/{tid}/tasks/{kid}/attempts`, `PATCH /attempts/{id}`, `DELETE /attempts/{id}`, `GET /tasks/{id}/answer` | prisijungę / teacher/admin (pastaba, šalinimas, answer) |
 | login/register | `POST /auth/login`, `POST /auth/register` | svečias |
 | dashboard | `GET /users/me/dashboard`, `GET /users/me` | prisijungę |
 | profile | `GET /users/{id}`, `PUT /users/{id}/role`, `DELETE /users/{id}` | savininkas / admin |
@@ -226,7 +227,7 @@ Nauji backend endpointai (3 laborui):
 
 - Mobile-first; pagrindiniai breakpointai: `1024px` (hamburger / off-canvas meniu ir
   kompaktiškesnė 1025–1180 px navigacija) ir `768px` (vienos kolonos išdėstymas).
-- Header: sticky, blur; mobiliai – hamburger + off-canvas panelė su `transform` perėjimu.
+- Header: sticky, blur; mobiliai – hamburger + off-canvas dashboard su `transform` perėjimu.
 - Tinkleliai: `grid-auto`, `grid-2/3/4`, `grid-sidebar`; visi `img` neviršija konteinerio.
 - Patikrinta 375 px, 768 px, 1024 px ir 1280 px pločiuose – nėra horizontalaus scroll.
 
@@ -265,7 +266,8 @@ Atlikta su paleistu FastAPI + MySQL ir Chrome (Playwright):
 - Statiniai puslapiai ir asset'ai (12 HTML, CSS, JS, SVG) grąžina 200; `/docs` ir
   `/openapi.json` neužgožti statinio mount'o.
 - Visi 3 rolės: login/logout, dashboard, temos, užduoties bandymas, rezultato modalas,
-  pastabos PATCH, bandymo DELETE, mokytojo teisingo atsakymo peržiūra ir vertinimas.
+  mokytojo pastabos PATCH, bandymo DELETE (403 studentui), mokytojo teisingo atsakymo peržiūra
+  ir vertinimas.
 - Admin: temų ir užduočių CRUD, naudotojų rolės keitimas ir šalinimas, profilio peržiūra.
 - Klaidos: 401 (be žetono), 403 (studentas admin puslapyje), 404, 409 (pasikartojantis
   temos pavadinimas), 422 (validacija), 429 (po 5 nesėkmingų login bandymų).
@@ -276,7 +278,7 @@ Atlikta su paleistu FastAPI + MySQL ir Chrome (Playwright):
 ## 12. Žinomos ribos
 
 - Nėra globalaus „visi mano bandymai“ endpointo – istorija rodoma konkrečios užduoties
-  puslapyje, o panelė rodo agregatus.
+  puslapyje, o dashboard rodo agregatus.
 - Žetonai laikomi `localStorage`/`sessionStorage` (XSS kompromisas; galima pereiti prie
   HttpOnly cookie ateityje).
 - Login bandymų skaitiklis – atmintyje, todėl App Service turi veikti su **vienu worker'iu**.

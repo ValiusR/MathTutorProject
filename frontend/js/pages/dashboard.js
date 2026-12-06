@@ -1,11 +1,4 @@
 (function () {
-  function greeting() {
-    const hour = new Date().getHours();
-    if (hour < 12) return "Labas rytas";
-    if (hour < 18) return "Laba diena";
-    return "Labas vakaras";
-  }
-
   function progressItem(topicSummary) {
     const topic = topicSummary.topic;
     const attempts = topicSummary.attempts_count;
@@ -32,9 +25,9 @@
   function render(data, me) {
     const user = data.user || me;
     const username = user.username || API.getUsername() || "Mokinys";
-    document.title = username + " panelė · MatematikaLab";
+    document.title = username + " dashboard · MathLearn";
     document.getElementById("dashboard-avatar").textContent = (username.charAt(0) || "?").toUpperCase();
-    document.getElementById("dashboard-title").textContent = greeting() + ", " + username + "!";
+    document.getElementById("dashboard-title").textContent =  "Sveiki, " + username + "!";
     document.getElementById("dashboard-subtitle").textContent =
       "Prisijungta kaip " + UI.roleLabel(user.role) + " · " + UI.formatDate(user.created_at);
     const roleBadge = document.getElementById("dashboard-role");

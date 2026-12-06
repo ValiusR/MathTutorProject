@@ -29,7 +29,7 @@ frontend/
   task.html                 # užduoties sprendimas + bandymai
   login.html
   register.html
-  dashboard.html            # studento panelė (/users/me/dashboard)
+  dashboard.html            # studento dashboard (/users/me/dashboard)
   profile.html              # profilis (+ admin peržiūra)
   admin-topics.html         # temų CRUD
   admin-tasks.html          # užduočių CRUD po tema
@@ -129,7 +129,7 @@ Dockerfile                  # (nebūtina, bet rekomenduojama) App Service kontei
 23. **admin-tasks.html** – pasirinkti temą (`select` iš `/topics`), `GET /topics/{id}/tasks`; **POST/PUT** forma: `textarea` (question), `text` (correct_answer), `number`/`select` (difficulty 1–3); redaguojant – `GET /tasks/{id}/answer` prefilled; **DELETE** modalas.
 24. **admin-users.html** – `GET /users` (naujas); `select` rolei; `PUT /users/{id}/role`; `DELETE /users/{id}` (ne savęs – backend 400).
 25. **review.html** – teacher/admin: pasirinkti temą → užduotį → `GET /topics/{tid}/tasks/{kid}/attempts` (teacher/admin mato visus); **review modal**: `checkbox`/`radio` (is_correct), `textarea` (comment) → `PUT /attempts/{id}`.
-26. Hamburger meniu: mobile – off-canvas panelė su `transform` perėjimu; desktop (≥768px) – horizontalūs punktai.
+26. Hamburger meniu: mobile – off-canvas dashboard su `transform` perėjimu; desktop (≥768px) – horizontalūs punktai.
 
 ### F4. Animacijos, a11y, vientisumas
 27. Transitions/animacijos: mygtukų/hover `transition`, kortelių lift, modal `fade + scale`, hamburger `transform`, skeleton `shimmer`, turinio `fade-in`; visur atsižvelgti į `prefers-reduced-motion`.

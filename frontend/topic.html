@@ -3,9 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Tema · MatematikaLab</title>
+  <title>Tema · MathLearn</title>
   <meta name="description" content="Temos detalės puslapis su užduočių sąrašu ir sudėtingumo filtrais.">
-  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css">
@@ -41,21 +40,14 @@
             <div class="field">
               <label class="label" for="difficulty">Sudėtingumas</label>
               <select class="select" id="difficulty" name="difficulty">
-                <option value="">Visi lygiai</option>
-                <option value="1">1 – Lengva</option>
-                <option value="2">2 – Vidutinė</option>
-                <option value="3">3 – Sunki</option>
+                <option value="">Visi</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
               </select>
             </div>
-            <div class="field">
-              <label class="label" for="max-difficulty">Didžiausias lygis: <span class="range-value" id="max-value">3</span></label>
-              <div class="range-row">
-                <input class="range" type="range" id="max-difficulty" name="max_difficulty" min="1" max="3" step="1" value="3">
-                <span class="hint">1–3</span>
-              </div>
-            </div>
             <div class="field field-actions">
-              <button type="button" class="btn btn-outline btn-sm" id="reset-filters">Išvalyti filtrus</button>
+              <button type="button" class="btn btn-outline btn-sm" id="reset-filters">Išvalyti</button>
             </div>
           </form>
 
@@ -77,14 +69,6 @@
               <div class="meta-list">
                 <span><svg class="icon icon-sm" aria-hidden="true"><use href="assets/icons.svg#icon-task"></use></svg><span id="task-count-label">–</span></span>
               </div>
-            </div>
-          </div>
-          <div class="card">
-            <div class="card-head"><h2>Sudėtingumo legenda</h2></div>
-            <div class="card-body stack-sm">
-              <div class="row-between"><span class="badge badge-success">1</span><span class="text-muted">Lengva – pagrindiniai veiksmai</span></div>
-              <div class="row-between"><span class="badge badge-warning">2</span><span class="text-muted">Vidutinė – keli žingsniai</span></div>
-              <div class="row-between"><span class="badge badge-danger">3</span><span class="text-muted">Sunki – reikia įžvalgos</span></div>
             </div>
           </div>
         </aside>

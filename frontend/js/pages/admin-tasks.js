@@ -1,16 +1,12 @@
 (function () {
   const state = { topics: [], tasks: [], topicId: null, editingId: null };
 
-  function difficultyBadge(level) {
-    return { 1: "badge-success", 2: "badge-warning", 3: "badge-danger" }[level] || "badge-primary";
-  }
-
   function item(task) {
     return '<li class="admin-item">' +
       '<div style="min-width:0">' +
       '<div class="row" style="gap:8px"><span class="badge badge-outline">#' + task.id + "</span>" +
       UI.difficultyDots(task.difficulty) +
-      '<span class="badge ' + difficultyBadge(task.difficulty) + '">' + UI.escapeHtml(UI.difficultyLabel(task.difficulty)) + "</span></div>" +
+      "</div>" +
       '<h3 style="margin-top:8px">' + UI.escapeHtml(task.question) + "</h3>" +
       "</div>" +
       '<div class="item-actions">' +

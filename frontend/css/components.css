@@ -179,12 +179,6 @@
   font-size: 1.1rem;
 }
 
-.card-foot {
-  padding: var(--space-4) var(--space-5);
-  border-top: 1px solid var(--border);
-  background: var(--surface-soft);
-}
-
 .card-hover:hover {
   border-color: var(--primary-200);
 }
@@ -206,13 +200,6 @@
 .card-text {
   color: var(--text-muted);
   font-size: 0.94rem;
-}
-
-.card-media {
-  display: grid;
-  place-items: center;
-  padding: var(--space-4);
-  background: var(--primary-50);
 }
 
 /* ---------- Ženkleliai ---------- */
@@ -457,28 +444,6 @@
 
 .radio-card input {
   accent-color: var(--primary-600);
-}
-
-.range {
-  width: 100%;
-  accent-color: var(--primary-600);
-}
-
-.range-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.range-value {
-  min-width: 2.5ch;
-  padding: 2px 8px;
-  border-radius: var(--radius-sm);
-  background: var(--primary-50);
-  color: var(--primary-700);
-  font-size: 0.82rem;
-  font-weight: 800;
-  text-align: center;
 }
 
 .form-actions {

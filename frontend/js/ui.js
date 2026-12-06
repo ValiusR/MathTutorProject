@@ -39,7 +39,7 @@
   }
 
   function difficultyLabel(level) {
-    return { 1: "Lengva", 2: "Vidutinė", 3: "Sunki" }[level] || "Lygis " + level;
+    return String(level);
   }
 
   function difficultyDots(level) {

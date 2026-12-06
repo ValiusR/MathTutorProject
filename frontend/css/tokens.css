@@ -54,8 +54,8 @@
   --focus: #4f46e5;
 
   /* Šriftai */
-  --font-heading: "Segoe UI", system-ui, -apple-system, sans-serif;
-  --font-body: "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-heading: "Roboto", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-body: "Roboto", "Segoe UI", system-ui, -apple-system, sans-serif;
   --font-mono: ui-monospace, "Cascadia Code", Consolas, monospace;
 
   /* Tarpai (8px ritmas) */

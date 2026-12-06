@@ -209,7 +209,7 @@
         "tags": [
           "Users"
         ],
-        "summary": "Profilio panelė (User + Topic + Task + Attempt)",
+        "summary": "Profilio dashboard (User + Topic + Task + Attempt)",
         "description": "Panaudojimo atvejis, kai resursas sukonstruojamas iš kelių esybių:\nnaudotojas + jo bandymai + temos + užduotys (agregatai).",
         "operationId": "dashboard",
         "responses": {
@@ -1601,9 +1601,9 @@
         "tags": [
           "Attempts"
         ],
-        "summary": "Redaguoti savo bandymo pastabą (savininkas arba admin)",
-        "description": "Rolės vienos nepakanka: mokinys gali redaguoti TIK savo bandymą, teacher - tik savo,\nadmin - bet kurį.",
-        "operationId": "editOwnAttempt",
+        "summary": "Redaguoti bandymo pastabą (teacher/admin)",
+        "description": "Pastabas prie mokinio sprendimo rašo mokytojas arba administratorius.",
+        "operationId": "editAttemptNote",
         "security": [
           {
             "OAuth2PasswordBearer": []
@@ -1666,7 +1666,7 @@
         "tags": [
           "Attempts"
         ],
-        "summary": "Pašalinti bandymą (savininkas arba admin)",
+        "summary": "Pašalinti bandymą (teacher/admin)",
         "operationId": "deleteAttempt",
         "security": [
           {

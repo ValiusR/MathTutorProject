@@ -1,15 +1,10 @@
 (function () {
-  const ICONS = ["book", "task", "target", "award", "star", "sparkle"];
-
-  function topicCard(topic, index) {
-    const icon = ICONS[index % ICONS.length];
+  function topicCard(topic) {
     return '<a class="card card-hover card-link topic-card" href="topic.html?id=' + topic.id + '">' +
       '<div class="card-body">' +
-      '<span class="topic-icon">' + UI.icon(icon, "icon-lg") + "</span>" +
       '<h3 class="card-title">' + UI.escapeHtml(topic.title) + "</h3>" +
       '<p class="card-text">' + UI.escapeHtml(topic.description || "Tema be aprašymo.") + "</p>" +
       "</div>" +
-      '<div class="card-foot"><span>Peržiūrėti temą</span>' + UI.icon("arrow-right", "icon-sm") + "</div>" +
       "</a>";
   }
 

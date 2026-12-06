@@ -1,5 +1,5 @@
 (function () {
-  const state = { id: null, topic: null, skip: 0, limit: 8, difficulty: "", max: 3 };
+  const state = { id: null, topic: null, skip: 0, limit: 8, difficulty: "" };
 
   function taskItem(task) {
     return '<article class="admin-item">' +
@@ -7,7 +7,6 @@
       '<div class="row" style="gap:12px">' +
       UI.difficultyDots(task.difficulty) +
       '<span class="badge badge-outline">#' + task.id + "</span>" +
-      '<span class="badge badge-primary">' + UI.escapeHtml(UI.difficultyLabel(task.difficulty)) + "</span>" +
       "</div>" +
       '<h3 style="margin-top:8px">' + UI.escapeHtml(task.question) + "</h3>" +
       "</div>" +
@@ -30,7 +29,7 @@
 
   function renderTopic() {
     const topic = state.topic;
-    document.title = topic.title + " · MatematikaLab";
+    document.title = topic.title + " · MathLearn";
     document.getElementById("crumb-topic").textContent = topic.title;
     document.getElementById("topic-eyebrow").textContent = "Tema #" + topic.id;
     document.getElementById("topic-title").textContent = topic.title;
@@ -49,10 +48,10 @@
       empty.innerHTML = UI.emptyState({
         icon: "filter",
         title: "Užduočių nerasta",
-        text: state.difficulty || state.max < 3
-          ? "Pagal pasirinktus filtrus užduočių nėra. Pabandykite praplėsti sudėtingumo diapazoną."
+        text: state.difficulty
+          ? "Pagal pasirinktą sudėtingumą užduočių nėra."
           : "Šioje temoje dar nėra užduočių.",
-        action: '<button type="button" class="btn btn-outline" id="empty-reset">Išvalyti filtrus</button>'
+        action: '<button type="button" class="btn btn-outline" id="empty-reset">Išvalyti</button>'
       });
       const reset = document.getElementById("empty-reset");
       if (reset) reset.addEventListener("click", resetFilters);
@@ -89,7 +88,6 @@
     params.set("skip", String(state.skip));
     params.set("limit", String(state.limit));
     if (state.difficulty) params.set("difficulty", state.difficulty);
-    if (state.max < 3) params.set("max_difficulty", String(state.max));
     try {
       const tasks = await API.request("/topics/" + state.id + "/tasks?" + params.toString(), { auth: false });
       errorBox.hidden = true;
@@ -108,11 +106,8 @@
 
   function resetFilters() {
     state.difficulty = "";
-    state.max = 3;
     state.skip = 0;
     document.getElementById("difficulty").value = "";
-    document.getElementById("max-difficulty").value = "3";
-    document.getElementById("max-value").textContent = "3";
     loadTasks(true);
   }
 
@@ -125,15 +120,8 @@
     }
 
     const difficulty = document.getElementById("difficulty");
-    const max = document.getElementById("max-difficulty");
     difficulty.addEventListener("change", function () {
       state.difficulty = difficulty.value;
-      state.skip = 0;
-      loadTasks();
-    });
-    max.addEventListener("input", function () {
-      state.max = parseInt(max.value, 10) || 3;
-      document.getElementById("max-value").textContent = max.value;
       state.skip = 0;
       loadTasks();
     });

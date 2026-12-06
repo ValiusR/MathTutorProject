@@ -53,16 +53,6 @@
     bindInputCleanup(form);
     bindToggles();
 
-    document.querySelectorAll("[data-demo]").forEach(function (button) {
-      button.addEventListener("click", function () {
-        username.value = button.dataset.demo;
-        password.value = button.dataset.password;
-        UI.clearFieldError(username);
-        UI.clearFieldError(password);
-        password.focus();
-      });
-    });
-
     form.addEventListener("submit", async function (event) {
       event.preventDefault();
       setBanner(banner, "", "error");

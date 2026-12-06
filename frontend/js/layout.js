@@ -1,13 +1,24 @@
 (function () {
+  const FONT_HREF = "https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap";
+
   const NAV_ITEMS = [
     { href: "index.html", label: "Pradžia", icon: "home" },
     { href: "topics.html", label: "Temos", icon: "book", active: ["topic.html", "task.html"] },
-    { href: "dashboard.html", label: "Panelė", icon: "chart", roles: ["student"] },
+    { href: "dashboard.html", label: "Dashboard", icon: "chart", roles: ["student"] },
     { href: "review.html", label: "Peržiūra", icon: "attempt", roles: ["teacher", "admin"] },
     { href: "admin-tasks.html", label: "Užduotys", icon: "task", roles: ["teacher", "admin"] },
     { href: "admin-topics.html", label: "Temų valdymas", icon: "edit", roles: ["admin"] },
     { href: "admin-users.html", label: "Naudotojai", icon: "users", roles: ["admin"] }
   ];
+
+  function ensureFonts() {
+    if (document.querySelector("link[data-ml-font]")) return;
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = FONT_HREF;
+    link.dataset.mlFont = "1";
+    document.head.appendChild(link);
+  }
 
   function ensureSkipLink() {
     if (document.querySelector(".skip-link")) return;
@@ -74,9 +85,7 @@
     }
 
     header.innerHTML = '<div class="container header-inner">' +
-      '<a class="brand" href="index.html" aria-label="MatematikaLab – pradžia">' +
-      '<span class="brand-mark" aria-hidden="true">∑</span>' +
-      '<span class="brand-text">Matematika<span>Lab</span></span></a>' +
+      '<a class="brand" href="index.html" aria-label="MathLearn – pradžia">MathLearn</a>' +
       '<button type="button" class="hamburger" aria-expanded="false" aria-controls="site-nav" aria-label="Atidaryti meniu">' +
       '<span class="hamburger-box"><span class="hamburger-line"></span></span></button>' +
       '<nav class="site-nav" id="site-nav" aria-label="Pagrindinė navigacija">' +
@@ -97,7 +106,7 @@
     const logged = Auth.isLoggedIn();
     const role = Auth.getRole();
     const learning = ['<li><a href="topics.html">Temos</a></li>'];
-    if (logged && role === "student") learning.push('<li><a href="dashboard.html">Mano panelė</a></li>');
+    if (logged && role === "student") learning.push('<li><a href="dashboard.html">Mano dashboard</a></li>');
     if (role === "teacher" || role === "admin") learning.push('<li><a href="admin-tasks.html">Užduočių valdymas</a></li>');
     if (role === "admin") learning.push('<li><a href="admin-topics.html">Temų valdymas</a></li>');
 
@@ -110,16 +119,15 @@
       '<li><a href="/openapi.json">OpenAPI specifikacija</a></li>';
 
     footer.innerHTML = '<div class="container footer-grid">' +
-      '<div class="footer-brand"><a class="brand" href="index.html">' +
-      '<span class="brand-mark" aria-hidden="true">∑</span><span class="brand-text">Matematika<span>Lab</span></span></a>' +
-      '<p class="footer-tagline">Matematikos uždavinių mokymosi sistema: temos, užduotys, bandymai ir pažangos stebėjimas.</p></div>' +
+      '<div class="footer-brand">' +
+      '<a class="brand" href="index.html">MathLearn</a>' +
+      '<p class="footer-tagline">Matematikos uždavinių mokymosi sistema: temos, užduotys, bandymai ir pažangos stebėjimas.</p>' +
+      '<img class="footer-image" src="assets/mathlearn.png" alt="MathLearn" width="640" height="160">' +
+      "</div>" +
       '<div class="footer-col"><h2>Mokymasis</h2><ul>' + learning.join("") + "</ul></div>" +
       '<div class="footer-col"><h2>Paskyra</h2><ul>' + account + "</ul></div>" +
       '<div class="footer-col"><h2>Apie</h2><ul>' + about + "</ul></div>" +
-      "</div>" +
-      '<div class="container footer-bottom"><span>© ' + new Date().getFullYear() +
-      " MatematikaLab · 3 laboratorinis darbas</span>" +
-      '<span>REST API + Vanilla JS · Azure</span></div>';
+      "</div>";
 
     footer.querySelectorAll('[data-action="logout"]').forEach(function (btn) {
       btn.addEventListener("click", function () { Auth.logout(); });
@@ -170,6 +178,7 @@
   }
 
   function init() {
+    ensureFonts();
     ensureSkipLink();
     renderHeader();
     renderFooter();

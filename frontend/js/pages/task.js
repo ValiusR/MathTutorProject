@@ -6,8 +6,8 @@
     userId: null
   };
 
-  function canEditAttempt(attempt) {
-    return state.userId === attempt.user_id || state.role === "admin";
+  function canEditAttempt() {
+    return state.role === "teacher" || state.role === "admin";
   }
 
   function difficultyBadge(level) {
@@ -28,7 +28,7 @@
 
   function renderTask() {
     const task = state.task;
-    document.title = "Užduotis #" + task.id + " · MatematikaLab";
+    document.title = "Užduotis #" + task.id + " · MathLearn";
     document.getElementById("crumb-task").textContent = "Užduotis #" + task.id;
     document.getElementById("question-title").textContent = task.question;
     document.getElementById("task-id").textContent = "#" + task.id;
@@ -38,7 +38,7 @@
       UI.escapeHtml(UI.difficultyLabel(task.difficulty)) + "</span>";
     const diff = document.getElementById("task-difficulty");
     diff.className = "badge " + difficultyBadge(task.difficulty);
-    diff.textContent = "Lygis " + task.difficulty + " · " + UI.difficultyLabel(task.difficulty);
+    diff.textContent = "Lygis " + task.difficulty;
 
     const sideTopic = document.getElementById("side-topic-link");
     sideTopic.href = "topic.html?id=" + task.topic_id;
@@ -69,7 +69,7 @@
     document.getElementById("attempts-empty").innerHTML = UI.emptyState({
       icon: "lock",
       title: "Bandymai matomi prisijungus",
-      text: "Prisijunkite, kad matytumėte savo sprendimų istoriją ir galėtumėte pridėti pastabas."
+      text: "Prisijunkite, kad matytumėte savo sprendimų istoriją."
     });
   }
 
@@ -77,9 +77,9 @@
     const correct = attempt.is_correct;
     const mark = correct ? "check-circle" : "x-circle";
     const markClass = correct ? "is-correct" : "is-wrong";
-    const title = correct ? "Teisingai!" : "Dar ne visai";
+    const title = correct ? "Teisingai!" : "Klaida!";
     const message = correct
-      ? "Puiku, atsakymas teisingas. Galite spręsti kitą užduotį."
+      ? "Atsakymas teisingas. Galite spręsti kitą užduotį."
       : "Atsakymas neteisingas. Peržiūrėkite sprendimą ir bandykite dar kartą.";
     UI.openModal({
       title: title,
@@ -108,7 +108,7 @@
   }
 
   function attemptItem(attempt) {
-    const canEdit = canEditAttempt(attempt);
+    const canEdit = canEditAttempt();
     const isMine = attempt.user_id === state.userId;
     const actions = [];
     if (canEdit) {
@@ -136,7 +136,7 @@
       "</div>" +
       (attempt.comment ? '<p class="attempt-note"><strong>Mokytojo komentaras:</strong> ' +
         UI.escapeHtml(attempt.comment) + "</p>" : "") +
-      (attempt.student_note ? '<p class="attempt-note"><strong>Pastaba:</strong> ' +
+      (attempt.student_note ? '<p class="attempt-note"><strong>Mokytojo pastaba:</strong> ' +
         UI.escapeHtml(attempt.student_note) + "</p>" : "") +
       (actions.length ? '<div class="row" style="margin-top:12px">' + actions.join("") + "</div>" : "") +
       "</li>";
@@ -145,12 +145,12 @@
   function openNoteModal(attempt) {
     const body = document.createElement("div");
     body.className = "field";
-    body.innerHTML = '<label class="label" for="note-textarea">Asmeninė pastaba</label>' +
+    body.innerHTML = '<label class="label" for="note-textarea">Mokytojo pastaba</label>' +
       '<textarea class="textarea" id="note-textarea" maxlength="500" placeholder="Pvz., reikia prisiminti bendrą vardiklį…">' +
       UI.escapeHtml(attempt.student_note || "") + "</textarea>" +
-      '<p class="hint">Iki 500 simbolių. Pastaba matoma tik jums ir administratoriui.</p>';
+      '<p class="hint">Iki 500 simbolių. Pastaba rodoma mokiniui prie šio bandymo.</p>';
     UI.openModal({
-      title: "Redaguoti pastabą",
+      title: "Mokytojo pastaba",
       body: body,
       actions: [
         { label: "Atšaukti", variant: "outline" },

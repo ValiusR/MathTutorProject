@@ -1,16 +1,13 @@
 (function () {
   const PER_PAGE = 9;
-  const ICONS = ["book", "task", "target", "award", "star", "sparkle"];
   const state = { topics: [], query: "", sort: "id", page: 1 };
 
-  function card(topic, index) {
+  function card(topic) {
     return '<a class="card card-hover card-link topic-card" href="topic.html?id=' + topic.id + '">' +
       '<div class="card-body">' +
-      '<span class="topic-icon">' + UI.icon(ICONS[index % ICONS.length], "icon-lg") + "</span>" +
       '<h3 class="card-title">' + UI.escapeHtml(topic.title) + "</h3>" +
       '<p class="card-text">' + UI.escapeHtml(topic.description || "Tema be aprašymo.") + "</p>" +
       "</div>" +
-      '<div class="card-foot"><span>Peržiūrėti temą</span>' + UI.icon("arrow-right", "icon-sm") + "</div>" +
       "</a>";
   }
 
@@ -61,7 +58,7 @@
       pagination.innerHTML = "";
     } else {
       empty.hidden = true;
-      grid.innerHTML = pageItems.map(function (topic, i) { return card(topic, start + i); }).join("");
+      grid.innerHTML = pageItems.map(function (topic) { return card(topic); }).join("");
       UI.pagination(pagination, {
         page: state.page,
         hasPrev: state.page > 1,

@@ -19,7 +19,7 @@
 
   function render() {
     const user = state.user;
-    document.title = user.username + " · Profilis · MatematikaLab";
+    document.title = user.username + " · Profilis · MathLearn";
     document.getElementById("profile-avatar").textContent = (user.username.charAt(0) || "?").toUpperCase();
     document.getElementById("profile-name").textContent = user.username;
     document.getElementById("profile-id").textContent = "#" + user.id;

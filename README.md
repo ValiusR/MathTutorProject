@@ -1,4 +1,4 @@
-# Matematikos uždavinių sistema – REST API + naudotojo sąsaja (L1–L3)
+# MathLearn – matematikos uždavinių sistema (REST API + UI, L1–L3)
 
 FastAPI + MySQL pagrindu veikianti matematikos mokymosi sistema: temos, užduotys, bandymai,
 automatinis įvertinimas, mokytojo vertinimas ir trijų rolių naudotojo sąsaja.
@@ -16,10 +16,10 @@ automatinis įvertinimas, mokytojo vertinimas ir trijų rolių naudotojo sąsaja
 Realizuota:
 
 - Visos trys rolės: **student**, **teacher**, **admin** su adaptyvia navigacija.
-- Temų paieška, sudėtingumo filtrai (`select` + `range`), puslapiavimas.
-- Užduoties sprendimas, rezultato modalas, bandymų istorija, asmeninės pastabos (PATCH),
+- Temų paieška, sudėtingumo filtras (`select`) ir puslapiavimas.
+- Užduoties sprendimas, rezultato modalas, bandymų istorija, mokytojo pastabos (PATCH) ir
   bandymo šalinimas (DELETE), mokytojo „Rodyti teisingą atsakymą“.
-- Studento panelė su statistika ir progresu pagal temas.
+- Studento dashboard su statistika ir progresu pagal temas.
 - Admin: temų ir užduočių CRUD, naudotojų sąrašas, rolių keitimas, šalinimas.
 - Teacher/admin: bandymų peržiūra ir rankinis vertinimas (`radio` + `textarea`).
 - Responsyvus išdėstymas (375 / 768 / 1280), hamburger meniu, tamsus footer.
@@ -73,8 +73,8 @@ Demo paskyros:
 | 14 | GET | /attempts/{id} | savininkas / teacher / admin | 200 |
 | 15 | POST | /tasks/{id}/attempts | prisijungęs | 201 |
 | 16 | PUT | /attempts/{id} (rankinis įvertinimo pataisymas) | teacher/admin | 200 |
-| 17 | PATCH | /attempts/{id} (tik SAVO pastaba) | savininkas / admin | 200 |
-| 18 | DELETE | /attempts/{id} | savininkas / admin | 204 |
+| 17 | PATCH | /attempts/{id} (mokytojo pastaba) | teacher/admin | 200 |
+| 18 | DELETE | /attempts/{id} | teacher/admin | 204 |
 | 19 | GET | /tasks/{id}/answer (teisingas atsakymas) | teacher/admin | 200 |
 | 20 | GET | /users (naudotojų sąrašas, skip/limit) | admin | 200 |
 
@@ -172,6 +172,6 @@ Pastabos:
 - `python -m py_compile main.py seed.py`
 - API + statinio serviravimo smoke testai: 12 puslapių, CSS/JS/SVG asset'ai, `/docs` ir
   `/openapi.json`, visų endpointų 200/201/204/401/403/404/409/422/429 atvejai.
-- UI end-to-end (Chrome/Playwright): studento bandymas → rezultato modalas → pastaba → šalinimas;
-  mokytojo atsakymo peržiūra ir vertinimas; admin temų/užduočių CRUD, naudotojų rolės ir šalinimas;
+- UI end-to-end (Chrome/Playwright): studento bandymas → rezultato modalas; mokytojo pastaba,
+  bandymo šalinimas ir vertinimas; admin temų/užduočių CRUD, naudotojų rolės ir šalinimas;
   sesijos apsauga; 429; 375 px mobilus išdėstymas be horizontalaus scroll.
