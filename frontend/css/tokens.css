@@ -54,9 +54,9 @@
   --focus: #4f46e5;
 
   /* Šriftai */
-  --font-heading: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
-  --font-body: "Manrope", "Segoe UI", system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", "Cascadia Code", ui-monospace, monospace;
+  --font-heading: "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-body: "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", Consolas, monospace;
 
   /* Tarpai (8px ritmas) */
   --space-1: 4px;

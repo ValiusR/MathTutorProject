@@ -1,6 +1,4 @@
 (function () {
-  const FONT_HREF = "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap";
-
   const NAV_ITEMS = [
     { href: "index.html", label: "Pradžia", icon: "home" },
     { href: "topics.html", label: "Temos", icon: "book", active: ["topic.html", "task.html"] },
@@ -10,24 +8,6 @@
     { href: "admin-topics.html", label: "Temų valdymas", icon: "edit", roles: ["admin"] },
     { href: "admin-users.html", label: "Naudotojai", icon: "users", roles: ["admin"] }
   ];
-
-  function ensureFonts() {
-    if (document.querySelector('link[data-mt-fonts]')) return;
-    const preconnect = document.createElement("link");
-    preconnect.rel = "preconnect";
-    preconnect.href = "https://fonts.googleapis.com";
-    const preconnect2 = document.createElement("link");
-    preconnect2.rel = "preconnect";
-    preconnect2.href = "https://fonts.gstatic.com";
-    preconnect2.crossOrigin = "anonymous";
-    const stylesheet = document.createElement("link");
-    stylesheet.rel = "stylesheet";
-    stylesheet.href = FONT_HREF;
-    stylesheet.dataset.mtFonts = "true";
-    document.head.appendChild(preconnect);
-    document.head.appendChild(preconnect2);
-    document.head.appendChild(stylesheet);
-  }
 
   function ensureSkipLink() {
     if (document.querySelector(".skip-link")) return;
@@ -190,7 +170,6 @@
   }
 
   function init() {
-    ensureFonts();
     ensureSkipLink();
     renderHeader();
     renderFooter();

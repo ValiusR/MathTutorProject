@@ -14,7 +14,7 @@ dizaino sistema, API mapinimas, prieinamumas, paleidimas ir testavimas.
   - `js/api.js` – `fetch` apvalkalas, žetonų saugojimas, automatinis refresh, klaidų normalizavimas.
   - `js/auth.js` – JWT dekodavimas, rolės nustatymas, `requireAuth`, logout.
   - `js/ui.js` – modalai su focus trap, toast, skeleton, puslapiavimas, tuščios būsenos, formų klaidos.
-  - `js/layout.js` – header/footer, navigacija pagal rolę, mobilus meniu, Google Fonts.
+  - `js/layout.js` – header/footer, navigacija pagal rolę, mobilus meniu.
 - **Stilius:** `css/tokens.css` (kintamieji), `base.css` (reset/a11y), `layout.css`
   (header/main/footer/tinklelis), `components.css` (mygtukai, formos, kortelės, modalai),
   `pages.css` (puslapių specifika).
@@ -31,7 +31,7 @@ frontend/
   js/pages/ index.js topics.js topic.js task.js auth-pages.js
             dashboard.js profile.js admin-topics.js admin-tasks.js
             admin-users.js review.js
-  assets/ icons.svg favicon.svg illustrations/hero.svg illustrations/topics.svg
+  assets/ icons.svg favicon.svg
 docs/
   UI.md
   wireframes/*.svg   # 9 ekranai × desktop + mobile
@@ -59,28 +59,26 @@ Kontrastas: pagrindinis tekstas (`#0F172A` ant `#F7F6F3`) ir antrinis tekstas
 
 ### 3.2 Šriftai
 
-- **Space Grotesk** – antraštės, skaičiai, prekės ženklas.
-- **Manrope** – pagrindinis tekstas, formos, mygtukai.
-- Fallback: `system-ui, "Segoe UI", sans-serif`.
-- Įkeliami per Google Fonts `<link>` kiekviename puslapyje; `layout.js` papildomai įterpia
-  šriftus, jei jų nėra (atsparumas kopijuojant puslapį).
+- Naudojamas sisteminis šriftų rinkinys: `"Segoe UI", system-ui, -apple-system, sans-serif`.
+- Nereikia išorinių šriftų užklausų – puslapis kraunasi greičiau ir veikia be interneto.
 
 ### 3.3 Tarpai, radiusai, šešėliai
 
 - 8 px ritmas: `4, 8, 12, 16, 24, 32, 48, 64, 96`.
 - 12 stulpelių tinklelio utility: `.grid-12` + `.col-span-3/4/6/8/12`
   (taip pat `grid-2/3/4`, `grid-auto`, `grid-sidebar`).
-- Radiusai: `8` (mygtukai/input), `12` (kortelės), `16` (dideli blokai), `24` (hero/auth), `999` (pill).
-- Šešėliai: `xs`, `sm`, `md`, `lg`; fokusui – `0 0 0 3px rgba(79,70,229,.28)`.
+- Radiusai: `8` (mygtukai/input), `12` (kortelės), `16` (dideli blokai), `999` (pill).
+- Šešėliai: `md`, `lg` (modalams, toast ir mobiliam meniu); kortelės – be šešėlio, tik rėmelis.
+  Fokusui – `0 0 0 3px rgba(79,70,229,.28)`.
 - Perėjimai: `150/240/420 ms` su `cubic-bezier(.22,1,.36,1)`; visur atsižvelgiama į
   `prefers-reduced-motion: reduce`.
 
-### 3.4 Ikonos ir iliustracijos
+### 3.4 Ikonos
 
 - `assets/icons.svg` – vienas SVG sprite (`<symbol>`): meniu, uždaryti, paieška, vartotojas,
-  tema, užduotis, bandymas, rodyklė, patvirtinti, ištrinti, žvaigždė, informacija, shield, eye ir kt.
-- `assets/illustrations/hero.svg` ir `topics.svg` – vektorinės iliustracijos be autorių teisių
-  apribojimų. Visiems `img` taikoma `max-width:100%; height:auto; display:block`.
+  tema, užduotis, bandymas, rodyklė, patvirtinti, ištrinti, informacija, shield, eye ir kt.
+- Dekoratyvios iliustracijos nenaudojamos – sąsaja laikoma paprasta ir lengvai skaitoma.
+  Visiems `img` vis tiek taikoma `max-width:100%; height:auto; display:block`.
 
 ## 4. Wireframe'ai
 
@@ -102,7 +100,7 @@ Kontrastas: pagrindinis tekstas (`#0F172A` ant `#F7F6F3`) ir antrinis tekstas
 
 ### 5.1 Landing (`index.html`)
 
-- Hero su iliustracija, CTA „Pradėti mokytis“ ir „Prisijungti“.
+- Paprastas intro blokas su pavadinimu, trumpu aprašymu ir CTA „Temos“ / „Prisijungti“.
 - `GET /topics?limit=6` – šešios temų kortelės (skeleton kol kraunama, klaidos pranešimas).
 - „Kaip veikia“ – trys žingsniai; tamsus footer su skirtingu nuorodų stiliumi.
 
@@ -142,7 +140,7 @@ Kontrastas: pagrindinis tekstas (`#0F172A` ant `#F7F6F3`) ir antrinis tekstas
 ### 5.6 Studento panelė (`dashboard.html`)
 
 - `GET /users/me/dashboard` + `GET /users/me`.
-- Hero su vardu ir role, 4 statistikos kortelės (bandymai, teisingi, tikslumas, pradėtos temos).
+- Viršutinė kortelė su vardu ir role, 4 statistikos kortelės (bandymai, teisingi, tikslumas, pradėtos temos).
 - Progreso juostos pagal temas (`correct_count / attempts_count`), `role="progressbar"`.
 - Skeleton krovimosi metu; klaidos būsena su pakartojimu.
 
@@ -222,7 +220,6 @@ Nauji backend endpointai (3 laborui):
 - Formos: kiekvienas input turi `label`; klaidos susietos per `aria-describedby` ir
   `aria-invalid`; klaidų vieta pastovi po lauku.
 - Progreso juostos turi `role="progressbar"` ir `aria-valuenow`.
-- Iliustracijos turi prasmingą `alt` arba `aria-hidden`, jei dekoratyvios.
 - Animacijos išjungiamos esant `prefers-reduced-motion: reduce`.
 
 ## 9. Responsyvumas
