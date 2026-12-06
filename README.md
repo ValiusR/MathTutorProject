@@ -9,7 +9,7 @@ automatinis įvertinimas, mokytojo vertinimas ir trijų rolių naudotojo sąsaja
 ## 3 laboras – UI
 
 - **UI dokumentacija:** [docs/UI.md](docs/UI.md) – dizaino sistema, ekranai, API mapinimas, a11y.
-- **Wireframe'ai:** [docs/wireframes/](docs/wireframes/) – 9 ekranai po desktop + mobile.
+- **Wireframe'ai:** [docs/wireframes/](docs/wireframes/) – 13 paprastų desktop wireframe'ų.
 - **Frontend:** `frontend/` – 12 puslapiai, bendri `api.js` / `auth.js` / `layout.js` / `ui.js` moduliai.
 - **Viešas URL:** `https://<azure-app>.azurewebsites.net/` (užpildoma po diegimo Azure).
 
@@ -38,6 +38,7 @@ uvicorn main:app --reload
 - UI: <http://localhost:8000/>
 - Swagger UI: <http://localhost:8000/docs>
 - OpenAPI: <http://localhost:8000/openapi.json> (kopija – `openapi.json`)
+- API specifikacija su pavyzdžiais: [`api-spec.yaml`](api-spec.yaml)
 
 `seed.py` įkelia 4 naudotojus (trys rolės), 6 temas (>5), 14 užduočių ir 8 bandymus (>5).
 Jis saugiai papildo tik tuščias lenteles; pakartotinis paleidimas duomenų nedubliuoja.
@@ -92,6 +93,23 @@ Papildomi:
 `GET /topics/{id}/tasks` palaiko `difficulty`, `min_difficulty`, `max_difficulty` (1–3).
 `GET /topics/{tid}/tasks/{kid}/attempts` papildomai `is_correct`.
 Visi sąrašai palaiko `skip`/`limit` (puslapiavimas, `limit ≤ 100`).
+
+## API specifikacija su pavyzdžiais
+
+Atskira OpenAPI specifikacija su kiekvieno metodo užklausos ir atsakymų pavyzdžiais:
+
+- [`api-spec.yaml`](api-spec.yaml)
+
+Failas generuojamas iš FastAPI sugeneruoto `openapi.json`:
+
+```bash
+pip install -r requirements-dev.txt
+python scripts/build_api_spec.py
+```
+
+Skriptas prideda `examples` kiekvienam `requestBody` ir kiekvienam atsako kodui
+(įskaitant 400/401/403/404/409/422/429), taip pat `Location` ir `Retry-After` antraštes.
+Pakeitus API, pirmiausia atnaujinkite `openapi.json`, tada paleiskite skriptą.
 
 ## Hypermedia
 
@@ -165,7 +183,8 @@ Pastabos:
 - `JWT_SECRET` ir DB slaptažodis turi būti saugomi App Service Application Settings /
   Key Vault, ne kode ir ne `.env.example`.
 - `openapi.json` atnaujinamas po API pakeitimų:
-  `python -c "import json, main; open('openapi.json','w',encoding='utf-8').write(json.dumps(main.app.openapi(), ensure_ascii=False, indent=2)+'\n')"`
+  `python -c "import json, main; open('openapi.json','w',encoding='utf-8').write(json.dumps(main.app.openapi(), ensure_ascii=False, indent=2)+'\n')"`,
+  o `api-spec.yaml` – `python scripts/build_api_spec.py`.
 
 ## Testavimas
 

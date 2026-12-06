@@ -1,0 +1,2929 @@
+openapi: 3.1.0
+info:
+  title: Matematikos uždavinių sistemos API
+  description: 'Mokiniai sprendžia matematikos uždavinius pagal temas ir gauna automatinį
+    įvertinimą. Hierarchija: Tema → Užduotis → Bandymas. Rolės: svečias, mokinys (student),
+    mokytojas (teacher), administratorius (admin).'
+  version: 1.0.0
+paths:
+  /auth/register:
+    post:
+      tags:
+      - Auth
+      summary: Registruotis
+      operationId: register
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterIn'
+            examples:
+              request:
+                summary: Užklausos pavyzdys
+                value:
+                  username: naujas
+                  password: slaptazodis123
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserOut'
+              examples:
+                success:
+                  summary: Sėkmingas atsakymas
+                  value:
+                    id: 2
+                    username: jonas
+                    role: student
+                    created_at: '2026-12-06T12:00:00'
+                    _links:
+                      self:
+                        href: /users/2
+                      dashboard:
+                        href: /users/me/dashboard
+        '409':
+          description: Konfliktas (pasikartojanti reikšmė)
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: 'Konfliktas: toks įrašas jau egzistuoja.'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+              examples:
+                error:
+                  summary: Validacijos klaida
+                  value:
+                    detail:
+                    - type: string_too_short
+                      loc:
+                      - body
+                      - title
+                      msg: String should have at least 1 character
+                      input: ''
+  /auth/login:
+    post:
+      tags:
+      - Auth
+      summary: Prisijungti
+      operationId: login
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Body_login'
+            examples:
+              request:
+                summary: Užklausos pavyzdys
+                value:
+                  username: jonas
+                  password: jonas123
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenOut'
+              examples:
+                success:
+                  summary: Sėkmingas atsakymas
+                  value:
+                    access_token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+                    refresh_token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+                    token_type: bearer
+        '401':
+          description: Nėra arba negalioja žetonas
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Neteisingas vardas arba slaptažodis
+        '429':
+          description: Per daug nesėkmingų bandymų
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Per daug nesėkmingų bandymų. Pabandykite po 15 min.
+          headers:
+            Retry-After:
+              description: Sekundės iki kito bandymo
+              schema:
+                type: integer
+              example: 900
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+              examples:
+                error:
+                  summary: Validacijos klaida
+                  value:
+                    detail:
+                    - type: string_too_short
+                      loc:
+                      - body
+                      - title
+                      msg: String should have at least 1 character
+                      input: ''
+  /auth/refresh:
+    post:
+      tags:
+      - Auth
+      summary: Atnaujinti žetonus
+      operationId: refresh
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshIn'
+            examples:
+              request:
+                summary: Užklausos pavyzdys
+                value:
+                  refresh_token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenOut'
+              examples:
+                success:
+                  summary: Sėkmingas atsakymas
+                  value:
+                    access_token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+                    refresh_token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+                    token_type: bearer
+        '401':
+          description: Nėra arba negalioja žetonas
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Refresh žetonas negalioja
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+              examples:
+                error:
+                  summary: Validacijos klaida
+                  value:
+                    detail:
+                    - type: string_too_short
+                      loc:
+                      - body
+                      - title
+                      msg: String should have at least 1 character
+                      input: ''
+  /auth/logout:
+    post:
+      tags:
+      - Auth
+      summary: Atsijungti (anuliuoja visus naudotojo žetonus)
+      operationId: logout
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshIn'
+            examples:
+              request:
+                summary: Užklausos pavyzdys
+                value:
+                  refresh_token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        required: true
+      responses:
+        '204':
+          description: Sėkmingai atlikta, turinio nėra
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+              examples:
+                error:
+                  summary: Validacijos klaida
+                  value:
+                    detail:
+                    - type: string_too_short
+                      loc:
+                      - body
+                      - title
+                      msg: String should have at least 1 character
+                      input: ''
+  /users/me:
+    get:
+      tags:
+      - Users
+      summary: Mano profilis
+      operationId: me
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserOut'
+              examples:
+                success:
+                  summary: Sėkmingas atsakymas
+                  value:
+                    id: 2
+                    username: jonas
+                    role: student
+                    created_at: '2026-12-06T12:00:00'
+                    _links:
+                      self:
+                        href: /users/2
+                      dashboard:
+                        href: /users/me/dashboard
+        '401':
+          description: Nėra arba negalioja žetonas
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Reikalingas prisijungimas.
+      security:
+      - OAuth2PasswordBearer: []
+  /users/me/dashboard:
+    get:
+      tags:
+      - Users
+      summary: Profilio dashboard (User + Topic + Task + Attempt)
+      description: 'Panaudojimo atvejis, kai resursas sukonstruojamas iš kelių esybių:
+
+        naudotojas + jo bandymai + temos + užduotys (agregatai).'
+      operationId: dashboard
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardOut'
+              examples:
+                success:
+                  summary: Sėkmingas atsakymas
+                  value:
+                    user:
+                      id: 2
+                      username: jonas
+                      role: student
+                      created_at: '2026-12-06T12:00:00'
+                      _links:
+                        self:
+                          href: /users/2
+                        dashboard:
+                          href: /users/me/dashboard
+                    attempts_total: 4
+                    correct_total: 3
+                    accuracy: 0.75
+                    topics:
+                    - topic:
+                        id: 1
+                        title: Trupmenos
+                        description: Veiksmai su paprastosiomis ir dešimtainėmis trupmenomis
+                        _links:
+                          self:
+                            href: /topics/1
+                          tasks:
+                            href: /topics/1/tasks
+                      tasks_count: 3
+                      attempts_count: 2
+                      correct_count: 2
+                    - topic:
+                        id: 2
+                        title: Tiesinės lygtys
+                        description: Lygčių su vienu nežinomuoju sprendimas
+                        _links:
+                          self:
+                            href: /topics/2
+                          tasks:
+                            href: /topics/2/tasks
+                      tasks_count: 3
+                      attempts_count: 1
+                      correct_count: 1
+        '401':
+          description: Nėra arba negalioja žetonas
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Reikalingas prisijungimas.
+      security:
+      - OAuth2PasswordBearer: []
+  /users/{user_id}:
+    get:
+      tags:
+      - Users
+      summary: Vienas naudotojas (savininkas arba admin)
+      operationId: readUser
+      security:
+      - OAuth2PasswordBearer: []
+      parameters:
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: User Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserOut'
+              examples:
+                success:
+                  summary: Sėkmingas atsakymas
+                  value:
+                    id: 2
+                    username: jonas
+                    role: student
+                    created_at: '2026-12-06T12:00:00'
+                    _links:
+                      self:
+                        href: /users/2
+                      dashboard:
+                        href: /users/me/dashboard
+        '401':
+          description: Nėra arba negalioja žetonas
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Reikalingas prisijungimas.
+        '403':
+          description: Nepakanka teisių
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Nepakanka teisių šiam veiksmui.
+        '404':
+          description: Resursas nerastas
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Naudotojas nerastas
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+              examples:
+                error:
+                  summary: Validacijos klaida
+                  value:
+                    detail:
+                    - type: string_too_short
+                      loc:
+                      - body
+                      - title
+                      msg: String should have at least 1 character
+                      input: ''
+    delete:
+      tags:
+      - Users
+      summary: Pašalinti naudotoją (admin)
+      operationId: deleteUser
+      security:
+      - OAuth2PasswordBearer: []
+      parameters:
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: User Id
+      responses:
+        '204':
+          description: Sėkmingai atlikta, turinio nėra
+        '401':
+          description: Nėra arba negalioja žetonas
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Reikalingas prisijungimas.
+        '403':
+          description: Nepakanka teisių
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Nepakanka teisių šiam veiksmui.
+        '404':
+          description: Resursas nerastas
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Naudotojas nerastas
+        '400':
+          description: Negalima pašalinti savęs
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Negalima pašalinti savęs
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+              examples:
+                error:
+                  summary: Validacijos klaida
+                  value:
+                    detail:
+                    - type: string_too_short
+                      loc:
+                      - body
+                      - title
+                      msg: String should have at least 1 character
+                      input: ''
+  /users:
+    get:
+      tags:
+      - Users
+      summary: Naudotojų sąrašas (admin)
+      operationId: listUsers
+      security:
+      - OAuth2PasswordBearer: []
+      parameters:
+      - name: skip
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+          title: Skip
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 50
+          title: Limit
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UserOut'
+                title: Response Listusers
+              examples:
+                success:
+                  summary: Sėkmingas atsakymas
+                  value:
+                  - id: 2
+                    username: jonas
+                    role: student
+                    created_at: '2026-12-06T12:00:00'
+                    _links:
+                      self:
+                        href: /users/2
+                      dashboard:
+                        href: /users/me/dashboard
+                  - id: 1
+                    username: admin
+                    role: admin
+                    created_at: '2026-12-06T11:00:00'
+                    _links:
+                      self:
+                        href: /users/1
+                      dashboard:
+                        href: /users/me/dashboard
+        '401':
+          description: Nėra arba negalioja žetonas
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Reikalingas prisijungimas.
+        '403':
+          description: Nepakanka teisių
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Nepakanka teisių šiam veiksmui.
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+              examples:
+                error:
+                  summary: Validacijos klaida
+                  value:
+                    detail:
+                    - type: string_too_short
+                      loc:
+                      - body
+                      - title
+                      msg: String should have at least 1 character
+                      input: ''
+  /users/{user_id}/role:
+    put:
+      tags:
+      - Users
+      summary: Pakeisti naudotojo rolę (admin)
+      operationId: changeRole
+      security:
+      - OAuth2PasswordBearer: []
+      parameters:
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: User Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoleIn'
+            examples:
+              request:
+                summary: Užklausos pavyzdys
+                value:
+                  role: teacher
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserOut'
+              examples:
+                success:
+                  summary: Sėkmingas atsakymas
+                  value:
+                    id: 3
+                    username: mokytojas
+                    role: teacher
+                    created_at: '2026-12-06T12:00:00'
+                    _links:
+                      self:
+                        href: /users/3
+                      dashboard:
+                        href: /users/me/dashboard
+        '401':
+          description: Nėra arba negalioja žetonas
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Reikalingas prisijungimas.
+        '403':
+          description: Nepakanka teisių
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Nepakanka teisių šiam veiksmui.
+        '404':
+          description: Resursas nerastas
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Naudotojas nerastas
+        '400':
+          description: Negalima keisti savo rolės
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Negalima keisti savo pačio rolės
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+              examples:
+                error:
+                  summary: Validacijos klaida
+                  value:
+                    detail:
+                    - type: string_too_short
+                      loc:
+                      - body
+                      - title
+                      msg: String should have at least 1 character
+                      input: ''
+  /topics:
+    get:
+      tags:
+      - Topics
+      summary: Temų sąrašas (viešas)
+      operationId: listTopics
+      parameters:
+      - name: skip
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+          title: Skip
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 50
+          title: Limit
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TopicOut'
+                title: Response Listtopics
+              examples:
+                success:
+                  summary: Sėkmingas atsakymas
+                  value:
+                  - id: 1
+                    title: Trupmenos
+                    description: Veiksmai su paprastosiomis ir dešimtainėmis trupmenomis
+                    _links:
+                      self:
+                        href: /topics/1
+                      tasks:
+                        href: /topics/1/tasks
+                  - id: 2
+                    title: Tiesinės lygtys
+                    description: Lygčių su vienu nežinomuoju sprendimas
+                    _links:
+                      self:
+                        href: /topics/2
+                      tasks:
+                        href: /topics/2/tasks
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+              examples:
+                error:
+                  summary: Validacijos klaida
+                  value:
+                    detail:
+                    - type: string_too_short
+                      loc:
+                      - body
+                      - title
+                      msg: String should have at least 1 character
+                      input: ''
+    post:
+      tags:
+      - Topics
+      summary: Sukurti temą (admin)
+      operationId: createTopic
+      security:
+      - OAuth2PasswordBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TopicIn'
+            examples:
+              request:
+                summary: Užklausos pavyzdys
+                value:
+                  title: Logaritmai
+                  description: Logaritmų savybės ir uždaviniai
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TopicOut'
+              examples:
+                success:
+                  summary: Sėkmingas atsakymas
+                  value:
+                    id: 1
+                    title: Trupmenos
+                    description: Veiksmai su paprastosiomis ir dešimtainėmis trupmenomis
+                    _links:
+                      self:
+                        href: /topics/1
+                      tasks:
+                        href: /topics/1/tasks
+          headers:
+            Location:
+              description: Sukurto resurso URL
+              schema:
+                type: string
+              example: /topics/7
+        '401':
+          description: Nėra arba negalioja žetonas
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Reikalingas prisijungimas.
+        '403':
+          description: Nepakanka teisių
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Nepakanka teisių šiam veiksmui.
+        '409':
+          description: Konfliktas (pasikartojanti reikšmė)
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Tema tokiu pavadinimu jau egzistuoja
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+              examples:
+                error:
+                  summary: Validacijos klaida
+                  value:
+                    detail:
+                    - type: string_too_short
+                      loc:
+                      - body
+                      - title
+                      msg: String should have at least 1 character
+                      input: ''
+  /topics/{topic_id}:
+    get:
+      tags:
+      - Topics
+      summary: Viena tema (viešas)
+      operationId: readTopic
+      parameters:
+      - name: topic_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Topic Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TopicOut'
+              examples:
+                success:
+                  summary: Sėkmingas atsakymas
+                  value:
+                    id: 1
+                    title: Trupmenos
+                    description: Veiksmai su paprastosiomis ir dešimtainėmis trupmenomis
+                    _links:
+                      self:
+                        href: /topics/1
+                      tasks:
+                        href: /topics/1/tasks
+        '404':
+          description: Resursas nerastas
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Tema nerasta
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+              examples:
+                error:
+                  summary: Validacijos klaida
+                  value:
+                    detail:
+                    - type: string_too_short
+                      loc:
+                      - body
+                      - title
+                      msg: String should have at least 1 character
+                      input: ''
+    put:
+      tags:
+      - Topics
+      summary: Redaguoti temą (admin)
+      operationId: updateTopic
+      security:
+      - OAuth2PasswordBearer: []
+      parameters:
+      - name: topic_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Topic Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TopicIn'
+            examples:
+              request:
+                summary: Užklausos pavyzdys
+                value:
+                  title: Logaritmai
+                  description: Atnaujintas temos aprašymas
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TopicOut'
+              examples:
+                success:
+                  summary: Sėkmingas atsakymas
+                  value:
+                    id: 1
+                    title: Trupmenos
+                    description: Veiksmai su paprastosiomis ir dešimtainėmis trupmenomis
+                    _links:
+                      self:
+                        href: /topics/1
+                      tasks:
+                        href: /topics/1/tasks
+        '401':
+          description: Nėra arba negalioja žetonas
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Reikalingas prisijungimas.
+        '403':
+          description: Nepakanka teisių
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Nepakanka teisių šiam veiksmui.
+        '404':
+          description: Resursas nerastas
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Tema nerasta
+        '409':
+          description: Konfliktas (pasikartojanti reikšmė)
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Tema tokiu pavadinimu jau egzistuoja
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+              examples:
+                error:
+                  summary: Validacijos klaida
+                  value:
+                    detail:
+                    - type: string_too_short
+                      loc:
+                      - body
+                      - title
+                      msg: String should have at least 1 character
+                      input: ''
+    delete:
+      tags:
+      - Topics
+      summary: Pašalinti temą (admin)
+      operationId: deleteTopic
+      security:
+      - OAuth2PasswordBearer: []
+      parameters:
+      - name: topic_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Topic Id
+      responses:
+        '204':
+          description: Sėkmingai atlikta, turinio nėra
+        '401':
+          description: Nėra arba negalioja žetonas
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Reikalingas prisijungimas.
+        '403':
+          description: Nepakanka teisių
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Nepakanka teisių šiam veiksmui.
+        '404':
+          description: Resursas nerastas
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Tema nerasta
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+              examples:
+                error:
+                  summary: Validacijos klaida
+                  value:
+                    detail:
+                    - type: string_too_short
+                      loc:
+                      - body
+                      - title
+                      msg: String should have at least 1 character
+                      input: ''
+  /topics/{topic_id}/tasks:
+    get:
+      tags:
+      - Tasks
+      summary: Visos temos užduotys (hierarchinis, viešas; filtras pagal sudėtingumą)
+      operationId: listTasks
+      parameters:
+      - name: topic_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Topic Id
+      - name: skip
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+          title: Skip
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 50
+          title: Limit
+      - name: difficulty
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+            maximum: 3
+            minimum: 1
+          - type: 'null'
+          description: Tikslus sudėtingumas (1-3)
+          title: Difficulty
+        description: Tikslus sudėtingumas (1-3)
+      - name: min_difficulty
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+            maximum: 3
+            minimum: 1
+          - type: 'null'
+          description: Mažiausias sudėtingumas
+          title: Min Difficulty
+        description: Mažiausias sudėtingumas
+      - name: max_difficulty
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+            maximum: 3
+            minimum: 1
+          - type: 'null'
+          description: Didžiausias sudėtingumas
+          title: Max Difficulty
+        description: Didžiausias sudėtingumas
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TaskOut'
+                title: Response Listtasks
+              examples:
+                success:
+                  summary: Sėkmingas atsakymas
+                  value:
+                  - id: 3
+                    topic_id: 1
+                    question: 'Apskaičiuokite 2/3 : 4/9'
+                    difficulty: 2
+                    _links:
+                      self:
+                        href: /tasks/3
+                      topic:
+                        href: /topics/1
+                      attempts:
+                        href: /topics/1/tasks/3/attempts
+                  - id: 4
+                    topic_id: 1
+                    question: Apskaičiuokite 1/2 + 1/3
+                    difficulty: 1
+                    _links:
+                      self:
+                        href: /tasks/4
+                      topic:
+                        href: /topics/1
+                      attempts:
+                        href: /topics/1/tasks/4/attempts
+        '404':
+          description: Resursas nerastas
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Tema nerasta
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+              examples:
+                error:
+                  summary: Validacijos klaida
+                  value:
+                    detail:
+                    - type: string_too_short
+                      loc:
+                      - body
+                      - title
+                      msg: String should have at least 1 character
+                      input: ''
+    post:
+      tags:
+      - Tasks
+      summary: Sukurti užduotį temoje (teacher/admin)
+      operationId: createTask
+      security:
+      - OAuth2PasswordBearer: []
+      parameters:
+      - name: topic_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Topic Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskIn'
+            examples:
+              request:
+                summary: Užklausos pavyzdys
+                value:
+                  question: Apskaičiuokite log₂ 8
+                  correct_answer: '3'
+                  difficulty: 2
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskAdminOut'
+              examples:
+                success:
+                  summary: Sėkmingas atsakymas
+                  value:
+                    id: 3
+                    topic_id: 1
+                    question: 'Apskaičiuokite 2/3 : 4/9'
+                    difficulty: 2
+                    _links:
+                      self:
+                        href: /tasks/3
+                      topic:
+                        href: /topics/1
+                      attempts:
+                        href: /topics/1/tasks/3/attempts
+                    correct_answer: '1.5'
+          headers:
+            Location:
+              description: Sukurto resurso URL
+              schema:
+                type: string
+              example: /tasks/15
+        '401':
+          description: Nėra arba negalioja žetonas
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Reikalingas prisijungimas.
+        '403':
+          description: Nepakanka teisių
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Nepakanka teisių šiam veiksmui.
+        '404':
+          description: Resursas nerastas
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Tema nerasta
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+              examples:
+                error:
+                  summary: Validacijos klaida
+                  value:
+                    detail:
+                    - type: string_too_short
+                      loc:
+                      - body
+                      - title
+                      msg: String should have at least 1 character
+                      input: ''
+  /tasks/{task_id}:
+    get:
+      tags:
+      - Tasks
+      summary: Viena užduotis (viešas)
+      operationId: readTask
+      parameters:
+      - name: task_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Task Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskOut'
+              examples:
+                success:
+                  summary: Sėkmingas atsakymas
+                  value:
+                    id: 3
+                    topic_id: 1
+                    question: 'Apskaičiuokite 2/3 : 4/9'
+                    difficulty: 2
+                    _links:
+                      self:
+                        href: /tasks/3
+                      topic:
+                        href: /topics/1
+                      attempts:
+                        href: /topics/1/tasks/3/attempts
+        '404':
+          description: Resursas nerastas
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Užduotis nerasta
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+              examples:
+                error:
+                  summary: Validacijos klaida
+                  value:
+                    detail:
+                    - type: string_too_short
+                      loc:
+                      - body
+                      - title
+                      msg: String should have at least 1 character
+                      input: ''
+    put:
+      tags:
+      - Tasks
+      summary: Redaguoti užduotį (teacher/admin)
+      operationId: updateTask
+      security:
+      - OAuth2PasswordBearer: []
+      parameters:
+      - name: task_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Task Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskIn'
+            examples:
+              request:
+                summary: Užklausos pavyzdys
+                value:
+                  question: Apskaičiuokite log₂ 16
+                  correct_answer: '4'
+                  difficulty: 1
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskAdminOut'
+              examples:
+                success:
+                  summary: Sėkmingas atsakymas
+                  value:
+                    id: 3
+                    topic_id: 1
+                    question: 'Apskaičiuokite 2/3 : 4/9'
+                    difficulty: 2
+                    _links:
+                      self:
+                        href: /tasks/3
+                      topic:
+                        href: /topics/1
+                      attempts:
+                        href: /topics/1/tasks/3/attempts
+                    correct_answer: '1.5'
+        '401':
+          description: Nėra arba negalioja žetonas
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Reikalingas prisijungimas.
+        '403':
+          description: Nepakanka teisių
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Nepakanka teisių šiam veiksmui.
+        '404':
+          description: Resursas nerastas
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Užduotis nerasta
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+              examples:
+                error:
+                  summary: Validacijos klaida
+                  value:
+                    detail:
+                    - type: string_too_short
+                      loc:
+                      - body
+                      - title
+                      msg: String should have at least 1 character
+                      input: ''
+    delete:
+      tags:
+      - Tasks
+      summary: Pašalinti užduotį (teacher/admin)
+      operationId: deleteTask
+      security:
+      - OAuth2PasswordBearer: []
+      parameters:
+      - name: task_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Task Id
+      responses:
+        '204':
+          description: Sėkmingai atlikta, turinio nėra
+        '401':
+          description: Nėra arba negalioja žetonas
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Reikalingas prisijungimas.
+        '403':
+          description: Nepakanka teisių
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Nepakanka teisių šiam veiksmui.
+        '404':
+          description: Resursas nerastas
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Užduotis nerasta
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+              examples:
+                error:
+                  summary: Validacijos klaida
+                  value:
+                    detail:
+                    - type: string_too_short
+                      loc:
+                      - body
+                      - title
+                      msg: String should have at least 1 character
+                      input: ''
+  /tasks/{task_id}/answer:
+    get:
+      tags:
+      - Tasks
+      summary: Teisingas atsakymas (teacher/admin)
+      operationId: readTaskAnswer
+      security:
+      - OAuth2PasswordBearer: []
+      parameters:
+      - name: task_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Task Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskAnswerOut'
+              examples:
+                success:
+                  summary: Sėkmingas atsakymas
+                  value:
+                    correct_answer: '1.5'
+        '401':
+          description: Nėra arba negalioja žetonas
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Reikalingas prisijungimas.
+        '403':
+          description: Nepakanka teisių
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Nepakanka teisių šiam veiksmui.
+        '404':
+          description: Resursas nerastas
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Užduotis nerasta
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+              examples:
+                error:
+                  summary: Validacijos klaida
+                  value:
+                    detail:
+                    - type: string_too_short
+                      loc:
+                      - body
+                      - title
+                      msg: String should have at least 1 character
+                      input: ''
+  /topics/{topic_id}/tasks/{task_id}/attempts:
+    get:
+      tags:
+      - Attempts
+      summary: Hierarchinis metodas per visus 3 objektus (student - savo, teacher/admin
+        - visų)
+      operationId: listNestedAttempts
+      security:
+      - OAuth2PasswordBearer: []
+      parameters:
+      - name: topic_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Topic Id
+      - name: task_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Task Id
+      - name: skip
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+          title: Skip
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 50
+          title: Limit
+      - name: is_correct
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          description: Filtruoti pagal įvertinimą
+          title: Is Correct
+        description: Filtruoti pagal įvertinimą
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AttemptOut'
+                title: Response Listnestedattempts
+              examples:
+                success:
+                  summary: Sėkmingas atsakymas
+                  value:
+                  - id: 10
+                    task_id: 3
+                    user_id: 2
+                    answer: '1.5'
+                    is_correct: true
+                    comment: null
+                    student_note: null
+                    created_at: '2026-12-06T19:00:00'
+                    _links:
+                      self:
+                        href: /attempts/10
+                      task:
+                        href: /tasks/3
+        '401':
+          description: Nėra arba negalioja žetonas
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Reikalingas prisijungimas.
+        '404':
+          description: Resursas nerastas
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Užduotis nepriklauso nurodytai temai
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+              examples:
+                error:
+                  summary: Validacijos klaida
+                  value:
+                    detail:
+                    - type: string_too_short
+                      loc:
+                      - body
+                      - title
+                      msg: String should have at least 1 character
+                      input: ''
+    post:
+      tags:
+      - Attempts
+      summary: Pateikti atsakymą 3 lygių hierarchijoje
+      operationId: createNestedAttempt
+      security:
+      - OAuth2PasswordBearer: []
+      parameters:
+      - name: topic_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Topic Id
+      - name: task_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Task Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AttemptIn'
+            examples:
+              request:
+                summary: Užklausos pavyzdys
+                value:
+                  answer: '1.5'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttemptOut'
+              examples:
+                success:
+                  summary: Sėkmingas atsakymas
+                  value:
+                    id: 10
+                    task_id: 3
+                    user_id: 2
+                    answer: '1.5'
+                    is_correct: true
+                    comment: null
+                    student_note: null
+                    created_at: '2026-12-06T19:00:00'
+                    _links:
+                      self:
+                        href: /attempts/10
+                      task:
+                        href: /tasks/3
+          headers:
+            Location:
+              description: Sukurto resurso URL
+              schema:
+                type: string
+              example: /attempts/10
+        '401':
+          description: Nėra arba negalioja žetonas
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Reikalingas prisijungimas.
+        '404':
+          description: Resursas nerastas
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Užduotis nepriklauso nurodytai temai
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+              examples:
+                error:
+                  summary: Validacijos klaida
+                  value:
+                    detail:
+                    - type: string_too_short
+                      loc:
+                      - body
+                      - title
+                      msg: String should have at least 1 character
+                      input: ''
+  /tasks/{task_id}/attempts:
+    get:
+      tags:
+      - Attempts
+      summary: Užduoties bandymai (student - savo, teacher/admin - visų)
+      operationId: listAttempts
+      security:
+      - OAuth2PasswordBearer: []
+      parameters:
+      - name: task_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Task Id
+      - name: skip
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+          title: Skip
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 50
+          title: Limit
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AttemptOut'
+                title: Response Listattempts
+              examples:
+                success:
+                  summary: Sėkmingas atsakymas
+                  value:
+                  - id: 10
+                    task_id: 3
+                    user_id: 2
+                    answer: '1.5'
+                    is_correct: true
+                    comment: null
+                    student_note: null
+                    created_at: '2026-12-06T19:00:00'
+                    _links:
+                      self:
+                        href: /attempts/10
+                      task:
+                        href: /tasks/3
+        '401':
+          description: Nėra arba negalioja žetonas
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Reikalingas prisijungimas.
+        '404':
+          description: Resursas nerastas
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Užduotis nerasta
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+              examples:
+                error:
+                  summary: Validacijos klaida
+                  value:
+                    detail:
+                    - type: string_too_short
+                      loc:
+                      - body
+                      - title
+                      msg: String should have at least 1 character
+                      input: ''
+    post:
+      tags:
+      - Attempts
+      summary: Pateikti atsakymą (automatinis įvertinimas)
+      operationId: createAttempt
+      security:
+      - OAuth2PasswordBearer: []
+      parameters:
+      - name: task_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Task Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AttemptIn'
+            examples:
+              request:
+                summary: Užklausos pavyzdys
+                value:
+                  answer: '1.5'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttemptOut'
+              examples:
+                success:
+                  summary: Sėkmingas atsakymas
+                  value:
+                    id: 10
+                    task_id: 3
+                    user_id: 2
+                    answer: '1.5'
+                    is_correct: true
+                    comment: null
+                    student_note: null
+                    created_at: '2026-12-06T19:00:00'
+                    _links:
+                      self:
+                        href: /attempts/10
+                      task:
+                        href: /tasks/3
+          headers:
+            Location:
+              description: Sukurto resurso URL
+              schema:
+                type: string
+              example: /attempts/10
+        '401':
+          description: Nėra arba negalioja žetonas
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Reikalingas prisijungimas.
+        '404':
+          description: Resursas nerastas
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Užduotis nerasta
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+              examples:
+                error:
+                  summary: Validacijos klaida
+                  value:
+                    detail:
+                    - type: string_too_short
+                      loc:
+                      - body
+                      - title
+                      msg: String should have at least 1 character
+                      input: ''
+  /attempts/{attempt_id}:
+    get:
+      tags:
+      - Attempts
+      summary: Vienas bandymas (savininkas, teacher arba admin)
+      operationId: readAttempt
+      security:
+      - OAuth2PasswordBearer: []
+      parameters:
+      - name: attempt_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Attempt Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttemptOut'
+              examples:
+                success:
+                  summary: Sėkmingas atsakymas
+                  value:
+                    id: 10
+                    task_id: 3
+                    user_id: 2
+                    answer: '1.5'
+                    is_correct: true
+                    comment: null
+                    student_note: null
+                    created_at: '2026-12-06T19:00:00'
+                    _links:
+                      self:
+                        href: /attempts/10
+                      task:
+                        href: /tasks/3
+        '401':
+          description: Nėra arba negalioja žetonas
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Reikalingas prisijungimas.
+        '403':
+          description: Nepakanka teisių
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Tai ne jūsų bandymas
+        '404':
+          description: Resursas nerastas
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Bandymas nerastas
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+              examples:
+                error:
+                  summary: Validacijos klaida
+                  value:
+                    detail:
+                    - type: string_too_short
+                      loc:
+                      - body
+                      - title
+                      msg: String should have at least 1 character
+                      input: ''
+    put:
+      tags:
+      - Attempts
+      summary: Pataisyti bandymo įvertinimą (teacher/admin)
+      operationId: updateAttempt
+      security:
+      - OAuth2PasswordBearer: []
+      parameters:
+      - name: attempt_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Attempt Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AttemptReviewIn'
+            examples:
+              request:
+                summary: Užklausos pavyzdys
+                value:
+                  is_correct: true
+                  comment: Teisingai, atsakymas suapvalintas.
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttemptOut'
+              examples:
+                success:
+                  summary: Sėkmingas atsakymas
+                  value:
+                    id: 10
+                    task_id: 3
+                    user_id: 2
+                    answer: '1.5'
+                    is_correct: true
+                    comment: Teisingai, atsakymas suapvalintas.
+                    student_note: Prisimink bendrą vardiklį.
+                    created_at: '2026-12-06T19:00:00'
+                    _links:
+                      self:
+                        href: /attempts/10
+                      task:
+                        href: /tasks/3
+        '401':
+          description: Nėra arba negalioja žetonas
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Reikalingas prisijungimas.
+        '403':
+          description: Nepakanka teisių
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Nepakanka teisių šiam veiksmui.
+        '404':
+          description: Resursas nerastas
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Bandymas nerastas
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+              examples:
+                error:
+                  summary: Validacijos klaida
+                  value:
+                    detail:
+                    - type: string_too_short
+                      loc:
+                      - body
+                      - title
+                      msg: String should have at least 1 character
+                      input: ''
+    patch:
+      tags:
+      - Attempts
+      summary: Redaguoti bandymo pastabą (teacher/admin)
+      description: Pastabas prie mokinio sprendimo rašo mokytojas arba administratorius.
+      operationId: editAttemptNote
+      security:
+      - OAuth2PasswordBearer: []
+      parameters:
+      - name: attempt_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Attempt Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AttemptOwnerEditIn'
+            examples:
+              request:
+                summary: Užklausos pavyzdys
+                value:
+                  student_note: Prisimink bendrą vardiklį.
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttemptOut'
+              examples:
+                success:
+                  summary: Sėkmingas atsakymas
+                  value:
+                    id: 10
+                    task_id: 3
+                    user_id: 2
+                    answer: '1.5'
+                    is_correct: true
+                    comment: Teisingai, atsakymas suapvalintas.
+                    student_note: Prisimink bendrą vardiklį.
+                    created_at: '2026-12-06T19:00:00'
+                    _links:
+                      self:
+                        href: /attempts/10
+                      task:
+                        href: /tasks/3
+        '401':
+          description: Nėra arba negalioja žetonas
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Reikalingas prisijungimas.
+        '403':
+          description: Nepakanka teisių
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Nepakanka teisių šiam veiksmui.
+        '404':
+          description: Resursas nerastas
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Bandymas nerastas
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+              examples:
+                error:
+                  summary: Validacijos klaida
+                  value:
+                    detail:
+                    - type: string_too_short
+                      loc:
+                      - body
+                      - title
+                      msg: String should have at least 1 character
+                      input: ''
+    delete:
+      tags:
+      - Attempts
+      summary: Pašalinti bandymą (teacher/admin)
+      operationId: deleteAttempt
+      security:
+      - OAuth2PasswordBearer: []
+      parameters:
+      - name: attempt_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Attempt Id
+      responses:
+        '204':
+          description: Sėkmingai atlikta, turinio nėra
+        '401':
+          description: Nėra arba negalioja žetonas
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Reikalingas prisijungimas.
+        '403':
+          description: Nepakanka teisių
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Nepakanka teisių šiam veiksmui.
+        '404':
+          description: Resursas nerastas
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+              examples:
+                error:
+                  summary: Klaida
+                  value:
+                    detail: Bandymas nerastas
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+              examples:
+                error:
+                  summary: Validacijos klaida
+                  value:
+                    detail:
+                    - type: string_too_short
+                      loc:
+                      - body
+                      - title
+                      msg: String should have at least 1 character
+                      input: ''
+components:
+  schemas:
+    AttemptIn:
+      properties:
+        answer:
+          type: string
+          maxLength: 100
+          minLength: 1
+          title: Answer
+          examples:
+          - '0.83'
+      type: object
+      required:
+      - answer
+      title: AttemptIn
+    AttemptOut:
+      properties:
+        _links:
+          additionalProperties:
+            additionalProperties:
+              type: string
+            type: object
+          type: object
+          title: Links
+        id:
+          type: integer
+          title: Id
+        task_id:
+          type: integer
+          title: Task Id
+        user_id:
+          type: integer
+          title: User Id
+        answer:
+          type: string
+          title: Answer
+        is_correct:
+          type: boolean
+          title: Is Correct
+        comment:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Comment
+        student_note:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Student Note
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+      type: object
+      required:
+      - id
+      - task_id
+      - user_id
+      - answer
+      - is_correct
+      - created_at
+      title: AttemptOut
+    AttemptOwnerEditIn:
+      properties:
+        student_note:
+          anyOf:
+          - type: string
+            maxLength: 500
+          - type: 'null'
+          title: Student Note
+      type: object
+      title: AttemptOwnerEditIn
+    AttemptReviewIn:
+      properties:
+        is_correct:
+          type: boolean
+          title: Is Correct
+        comment:
+          anyOf:
+          - type: string
+            maxLength: 500
+          - type: 'null'
+          title: Comment
+      type: object
+      required:
+      - is_correct
+      title: AttemptReviewIn
+    Body_login:
+      properties:
+        grant_type:
+          anyOf:
+          - type: string
+            pattern: password
+          - type: 'null'
+          title: Grant Type
+        username:
+          type: string
+          title: Username
+        password:
+          type: string
+          title: Password
+        scope:
+          type: string
+          title: Scope
+          default: ''
+        client_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Client Id
+        client_secret:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Client Secret
+      type: object
+      required:
+      - username
+      - password
+      title: Body_login
+    DashboardOut:
+      properties:
+        user:
+          $ref: '#/components/schemas/UserOut'
+        attempts_total:
+          type: integer
+          title: Attempts Total
+        correct_total:
+          type: integer
+          title: Correct Total
+        accuracy:
+          type: number
+          title: Accuracy
+        topics:
+          items:
+            $ref: '#/components/schemas/TopicSummary'
+          type: array
+          title: Topics
+      type: object
+      required:
+      - user
+      - attempts_total
+      - correct_total
+      - accuracy
+      - topics
+      title: DashboardOut
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          type: array
+          title: Detail
+      type: object
+      title: HTTPValidationError
+    RefreshIn:
+      properties:
+        refresh_token:
+          type: string
+          title: Refresh Token
+      type: object
+      required:
+      - refresh_token
+      title: RefreshIn
+    RegisterIn:
+      properties:
+        username:
+          type: string
+          maxLength: 50
+          minLength: 3
+          title: Username
+          examples:
+          - jonas
+        password:
+          type: string
+          maxLength: 72
+          minLength: 6
+          title: Password
+          examples:
+          - slaptazodis
+      type: object
+      required:
+      - username
+      - password
+      title: RegisterIn
+    RoleIn:
+      properties:
+        role:
+          type: string
+          enum:
+          - student
+          - teacher
+          - admin
+          title: Role
+      type: object
+      required:
+      - role
+      title: RoleIn
+    TaskAdminOut:
+      properties:
+        _links:
+          additionalProperties:
+            additionalProperties:
+              type: string
+            type: object
+          type: object
+          title: Links
+        id:
+          type: integer
+          title: Id
+        topic_id:
+          type: integer
+          title: Topic Id
+        question:
+          type: string
+          title: Question
+        difficulty:
+          type: integer
+          title: Difficulty
+        correct_answer:
+          type: string
+          title: Correct Answer
+      type: object
+      required:
+      - id
+      - topic_id
+      - question
+      - difficulty
+      - correct_answer
+      title: TaskAdminOut
+    TaskAnswerOut:
+      properties:
+        correct_answer:
+          type: string
+          title: Correct Answer
+      type: object
+      required:
+      - correct_answer
+      title: TaskAnswerOut
+    TaskIn:
+      properties:
+        question:
+          type: string
+          minLength: 1
+          title: Question
+          examples:
+          - Apskaičiuokite 1/2 + 1/3 (dešimtaine, 2 sk.)
+        correct_answer:
+          type: string
+          maxLength: 100
+          minLength: 1
+          title: Correct Answer
+          examples:
+          - '0.83'
+        difficulty:
+          type: integer
+          maximum: 3.0
+          minimum: 1.0
+          title: Difficulty
+          default: 1
+      type: object
+      required:
+      - question
+      - correct_answer
+      title: TaskIn
+    TaskOut:
+      properties:
+        _links:
+          additionalProperties:
+            additionalProperties:
+              type: string
+            type: object
+          type: object
+          title: Links
+        id:
+          type: integer
+          title: Id
+        topic_id:
+          type: integer
+          title: Topic Id
+        question:
+          type: string
+          title: Question
+        difficulty:
+          type: integer
+          title: Difficulty
+      type: object
+      required:
+      - id
+      - topic_id
+      - question
+      - difficulty
+      title: TaskOut
+    TokenOut:
+      properties:
+        access_token:
+          type: string
+          title: Access Token
+        refresh_token:
+          type: string
+          title: Refresh Token
+        token_type:
+          type: string
+          title: Token Type
+          default: bearer
+      type: object
+      required:
+      - access_token
+      - refresh_token
+      title: TokenOut
+    TopicIn:
+      properties:
+        title:
+          type: string
+          maxLength: 100
+          minLength: 1
+          title: Title
+          examples:
+          - Trupmenos
+        description:
+          type: string
+          maxLength: 2000
+          title: Description
+          default: ''
+      type: object
+      required:
+      - title
+      title: TopicIn
+    TopicOut:
+      properties:
+        title:
+          type: string
+          maxLength: 100
+          minLength: 1
+          title: Title
+          examples:
+          - Trupmenos
+        description:
+          type: string
+          maxLength: 2000
+          title: Description
+          default: ''
+        _links:
+          additionalProperties:
+            additionalProperties:
+              type: string
+            type: object
+          type: object
+          title: Links
+        id:
+          type: integer
+          title: Id
+      type: object
+      required:
+      - title
+      - id
+      title: TopicOut
+    TopicSummary:
+      properties:
+        topic:
+          $ref: '#/components/schemas/TopicOut'
+        tasks_count:
+          type: integer
+          title: Tasks Count
+        attempts_count:
+          type: integer
+          title: Attempts Count
+        correct_count:
+          type: integer
+          title: Correct Count
+      type: object
+      required:
+      - topic
+      - tasks_count
+      - attempts_count
+      - correct_count
+      title: TopicSummary
+    UserOut:
+      properties:
+        _links:
+          additionalProperties:
+            additionalProperties:
+              type: string
+            type: object
+          type: object
+          title: Links
+        id:
+          type: integer
+          title: Id
+        username:
+          type: string
+          title: Username
+        role:
+          type: string
+          title: Role
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+      type: object
+      required:
+      - id
+      - username
+      - role
+      - created_at
+      title: UserOut
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+            - type: string
+            - type: integer
+          type: array
+          title: Location
+        msg:
+          type: string
+          title: Message
+        type:
+          type: string
+          title: Error Type
+      type: object
+      required:
+      - loc
+      - msg
+      - type
+      title: ValidationError
+  securitySchemes:
+    OAuth2PasswordBearer:
+      type: oauth2
+      flows:
+        password:
+          scopes: {}
+          tokenUrl: /auth/login
+servers:
+- url: http://localhost:8000
+  description: Lokalus kūrimo serveris

@@ -34,7 +34,7 @@ frontend/
   assets/ icons.svg mathlearn.png
 docs/
   UI.md
-  wireframes/*.svg   # 9 ekranai × desktop + mobile
+  wireframes/*.svg   # 13 paprastų desktop wireframe'ų
 Dockerfile
 .dockerignore
 ```
@@ -83,19 +83,24 @@ Kontrastas: pagrindinis tekstas (`#0F172A` ant `#F7F6F3`) ir antrinis tekstas
 
 ## 4. Wireframe'ai
 
-`docs/wireframes/` kataloge yra 9 ekranų poros (desktop 1280×900 ir mobile 390×844):
+`docs/wireframes/` kataloge yra 13 paprastų desktop wireframe'ų (1280×800, juodai/balti,
+be mobile versijų):
 
-| Ekranas | Desktop | Mobile |
-|---|---|---|
-| Landing | [landing-desktop.svg](wireframes/landing-desktop.svg) | [landing-mobile.svg](wireframes/landing-mobile.svg) |
-| Temų sąrašas | [topics-desktop.svg](wireframes/topics-desktop.svg) | [topics-mobile.svg](wireframes/topics-mobile.svg) |
-| Temos detalė | [topic-detail-desktop.svg](wireframes/topic-detail-desktop.svg) | [topic-detail-mobile.svg](wireframes/topic-detail-mobile.svg) |
-| Užduotis + rezultato modalas | [task-solve-desktop.svg](wireframes/task-solve-desktop.svg) | [task-solve-mobile.svg](wireframes/task-solve-mobile.svg) |
-| Prisijungimas / registracija | [auth-desktop.svg](wireframes/auth-desktop.svg) | [auth-mobile.svg](wireframes/auth-mobile.svg) |
-| Studento dashboard | [dashboard-desktop.svg](wireframes/dashboard-desktop.svg) | [dashboard-mobile.svg](wireframes/dashboard-mobile.svg) |
-| Administravimas | [admin-manage-desktop.svg](wireframes/admin-manage-desktop.svg) | [admin-manage-mobile.svg](wireframes/admin-manage-mobile.svg) |
-| Bandymų vertinimas | [review-desktop.svg](wireframes/review-desktop.svg) | [review-mobile.svg](wireframes/review-mobile.svg) |
-| Profilis | [profile-desktop.svg](wireframes/profile-desktop.svg) | [profile-mobile.svg](wireframes/profile-mobile.svg) |
+| Ekranas | Failas |
+|---|---|
+| Landing | [index.svg](wireframes/index.svg) |
+| Temų sąrašas | [topics.svg](wireframes/topics.svg) |
+| Temos detalė | [topic.svg](wireframes/topic.svg) |
+| Užduotis (mokinys) | [task.svg](wireframes/task.svg) |
+| Užduotis + rezultato modalas | [task-result.svg](wireframes/task-result.svg) |
+| Prisijungimas | [login.svg](wireframes/login.svg) |
+| Registracija | [register.svg](wireframes/register.svg) |
+| Studento panelė | [dashboard.svg](wireframes/dashboard.svg) |
+| Profilis (admin) | [profile.svg](wireframes/profile.svg) |
+| Temų valdymas | [admin-topics.svg](wireframes/admin-topics.svg) |
+| Užduočių valdymas | [admin-tasks.svg](wireframes/admin-tasks.svg) |
+| Naudotojai | [admin-users.svg](wireframes/admin-users.svg) |
+| Bandymų vertinimas | [review.svg](wireframes/review.svg) |
 
 ## 5. Ekranai ir funkcijos
 
@@ -244,6 +249,7 @@ uvicorn main:app --reload
 - UI: <http://localhost:8000/>
 - Swagger: <http://localhost:8000/docs>
 - OpenAPI: <http://localhost:8000/openapi.json> (kopija – `openapi.json`)
+- API specifikacija su pavyzdžiais: [`api-spec.yaml`](../api-spec.yaml)
 
 Demo paskyros:
 
