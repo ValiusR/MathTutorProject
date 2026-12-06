@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mano panelė · MatematikaLab</title>
+  <meta name="description" content="Studento panelė: bandymų statistika, tikslumas ir progresas pagal temas.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" data-mt-fonts>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+  <header id="site-header" class="site-header"></header>
+
+  <main id="main" class="site-main">
+    <div class="container">
+      <div id="dashboard-error" hidden></div>
+
+      <section class="dashboard-hero" id="dashboard-hero" aria-labelledby="dashboard-title">
+        <div class="hero-user">
+          <span class="avatar avatar-lg" id="dashboard-avatar" aria-hidden="true">?</span>
+          <div>
+            <p class="eyebrow" style="color:var(--accent-100);margin-bottom:4px">Mano panelė</p>
+            <h1 id="dashboard-title">Kraunama…</h1>
+            <p id="dashboard-subtitle">Renkama jūsų pažangos informacija.</p>
+          </div>
+        </div>
+        <div class="row">
+          <span class="badge" id="dashboard-role" style="background:rgba(255,255,255,.16);color:#fff">–</span>
+          <a class="btn btn-outline" href="profile.html">
+            <svg class="icon icon-sm" aria-hidden="true"><use href="assets/icons.svg#icon-user"></use></svg>
+            Profilis
+          </a>
+        </div>
+      </section>
+
+      <div class="stat-grid" id="stat-grid" aria-live="polite">
+        <div class="stat">
+          <div class="stat-label"><svg class="icon icon-sm" aria-hidden="true"><use href="assets/icons.svg#icon-attempt"></use></svg>Bandymai</div>
+          <div class="stat-value" id="stat-attempts">–</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label"><svg class="icon icon-sm" aria-hidden="true"><use href="assets/icons.svg#icon-check-circle"></use></svg>Teisingi</div>
+          <div class="stat-value" id="stat-correct">–</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label"><svg class="icon icon-sm" aria-hidden="true"><use href="assets/icons.svg#icon-target"></use></svg>Tikslumas</div>
+          <div class="stat-value" id="stat-accuracy">–</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label"><svg class="icon icon-sm" aria-hidden="true"><use href="assets/icons.svg#icon-book"></use></svg>Pradėtos temos</div>
+          <div class="stat-value" id="stat-topics">–</div>
+        </div>
+      </div>
+
+      <div class="grid-sidebar" style="margin-top:24px">
+        <section class="card" aria-labelledby="progress-title">
+          <div class="card-head">
+            <h2 id="progress-title">Progresas pagal temas</h2>
+            <a class="btn btn-sm btn-outline" href="topics.html">Visos temos</a>
+          </div>
+          <div class="card-body">
+            <div class="stack-sm" id="topic-progress">
+              <div class="skeleton skeleton-line w-60"></div>
+              <div class="skeleton skeleton-line"></div>
+              <div class="skeleton skeleton-line w-40"></div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="stack">
+          <div class="card">
+            <div class="card-head"><h2>Greiti veiksmai</h2></div>
+            <div class="card-body stack-sm">
+              <a class="btn btn-block" href="topics.html">
+                <svg class="icon icon-sm" aria-hidden="true"><use href="assets/icons.svg#icon-book"></use></svg>
+                Naršyti temas
+              </a>
+              <a class="btn btn-outline btn-block" href="profile.html">Mano profilis</a>
+              <a class="btn btn-outline btn-block" href="index.html">Į pradžią</a>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-body stack-sm">
+              <h2 class="card-title">Kaip skaičiuojamas tikslumas?</h2>
+              <p class="card-text">Tikslumas – teisingų bandymų dalis nuo visų jūsų bandymų. Kiekvienas naujas atsakymas įtraukiamas iškart.</p>
+              <span class="badge badge-accent">Teisingi ÷ visi bandymai</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer id="site-footer" class="site-footer"></footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/pages/dashboard.js"></script>
+</body>
+</html>

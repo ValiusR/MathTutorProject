@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bandymų vertinimas · MatematikaLab</title>
+  <meta name="description" content="Mokytojo ir administratoriaus bandymų peržiūra bei rankinis vertinimas.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" data-mt-fonts>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+  <header id="site-header" class="site-header"></header>
+
+  <main id="main" class="site-main">
+    <div class="container">
+      <div class="page-head">
+        <div>
+          <p class="eyebrow">Mokytojo įrankiai</p>
+          <h1>Bandymų vertinimas</h1>
+          <p class="lead">Pasirinkite temą ir užduotį, peržiūrėkite visus bandymus ir pataisykite įvertinimą.</p>
+        </div>
+        <span class="badge badge-accent" id="attempt-count" aria-live="polite">–</span>
+      </div>
+
+      <div id="review-error" hidden></div>
+
+      <form class="filter-bar" id="review-filters" onsubmit="return false">
+        <div class="field">
+          <label class="label" for="review-topic">Tema</label>
+          <select class="select" id="review-topic">
+            <option value="">Kraunama…</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="label" for="review-task">Užduotis</label>
+          <select class="select" id="review-task">
+            <option value="">Pasirinkite temą</option>
+          </select>
+        </div>
+        <div class="field">
+          <span class="label">Filtras</span>
+          <label class="check" for="only-wrong" style="min-height:46px;align-items:center">
+            <input type="checkbox" id="only-wrong" name="only_wrong">
+            <span>Tik neteisingi</span>
+          </label>
+        </div>
+        <div class="field field-actions">
+          <button type="button" class="btn btn-outline" id="review-refresh">
+            <svg class="icon icon-sm" aria-hidden="true"><use href="assets/icons.svg#icon-attempt"></use></svg>
+            Atnaujinti
+          </button>
+        </div>
+      </form>
+
+      <div class="grid-sidebar review-layout">
+        <section class="card" aria-labelledby="review-table-title">
+          <div class="card-head">
+            <h2 id="review-table-title">Bandymai</h2>
+            <span class="badge badge-outline" id="review-task-label">–</span>
+          </div>
+          <div class="card-body">
+            <div class="table-wrap">
+              <table class="data-table review-table">
+                <thead>
+                  <tr>
+                    <th scope="col">ID</th>
+                    <th scope="col">Mokinys</th>
+                    <th scope="col">Atsakymas</th>
+                    <th scope="col">Įvertinimas</th>
+                    <th scope="col">Komentaras</th>
+                    <th scope="col">Data</th>
+                    <th scope="col" style="text-align:right">Veiksmas</th>
+                  </tr>
+                </thead>
+                <tbody id="review-table-body">
+                  <tr><td colspan="7"><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line w-60"></div></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div id="review-empty" hidden></div>
+          </div>
+        </section>
+
+        <aside class="stack">
+          <div class="card" id="task-info-card">
+            <div class="card-head"><h2>Užduotis</h2></div>
+            <div class="card-body stack-sm" id="task-info">
+              <p class="card-text">Pasirinkite temą ir užduotį, kad matytumėte informaciją.</p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-body stack-sm">
+              <h2 class="card-title">Vertinimo taisyklės</h2>
+              <p class="card-text">Mokytojas ir administratorius gali pakeisti automatinį įvertinimą ir palikti komentarą. Mokinys mato komentarą savo bandymų sąraše.</p>
+              <span class="badge badge-warning">PUT /attempts/{id}</span>
+            </div>
+          </div>
+          <a class="btn btn-outline btn-block" href="dashboard.html">Į panelę</a>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer id="site-footer" class="site-footer"></footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/pages/review.js"></script>
+</body>
+</html>

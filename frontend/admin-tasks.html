@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Užduočių valdymas · MatematikaLab</title>
+  <meta name="description" content="Mokytojo ir administratoriaus užduočių kūrimas, redagavimas ir šalinimas pagal temą.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" data-mt-fonts>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+  <header id="site-header" class="site-header"></header>
+
+  <main id="main" class="site-main">
+    <div class="container">
+      <div class="page-head">
+        <div>
+          <p class="eyebrow">Turinio valdymas</p>
+          <h1>Užduočių valdymas</h1>
+          <p class="lead">Pasirinkite temą, tada kurkite, redaguokite ar šalinkite užduotis.</p>
+        </div>
+        <span class="badge badge-primary" id="task-count" aria-live="polite">–</span>
+      </div>
+
+      <div id="admin-error" hidden></div>
+
+      <div class="admin-split">
+        <section class="card" aria-labelledby="task-list-title">
+          <div class="card-head">
+            <h2 id="task-list-title">Užduotys pagal temą</h2>
+            <a class="btn btn-sm btn-outline" href="topics.html">Viešas sąrašas</a>
+          </div>
+          <div class="card-body">
+            <div class="field" style="margin-bottom:16px">
+              <label class="label" for="topic-select">Tema</label>
+              <select class="select" id="topic-select">
+                <option value="">Kraunama…</option>
+              </select>
+            </div>
+            <ul class="admin-list" id="task-list" aria-live="polite">
+              <li class="skeleton skeleton-line w-60"></li>
+              <li class="skeleton skeleton-card"></li>
+            </ul>
+            <div id="task-empty" hidden></div>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="task-form-title">
+          <div class="card-head">
+            <h2 id="task-form-title">Nauja užduotis</h2>
+            <span class="badge badge-outline" id="form-mode">Kūrimas</span>
+          </div>
+          <div class="card-body">
+            <form class="form" id="task-form" novalidate>
+              <input type="hidden" id="task-id" name="id" value="">
+              <div class="field">
+                <label class="label" for="task-question">Klausimas <span class="optional">privalomas</span></label>
+                <textarea class="textarea" id="task-question" name="question" rows="4" placeholder="Pvz., Išspręskite: 2x + 6 = 14. x = ?" required></textarea>
+              </div>
+              <div class="field">
+                <label class="label" for="task-answer">Teisingas atsakymas <span class="optional">privalomas</span></label>
+                <input class="input" id="task-answer" name="correct_answer" type="text" maxlength="100" placeholder="Pvz., 4" required>
+                <p class="hint">Matomas tik mokytojui ir administratoriui. Lyginant priimamas kablelis ir taškas.</p>
+              </div>
+              <div class="field">
+                <label class="label" for="task-difficulty-input">Sudėtingumas (1–3)</label>
+                <input class="input" id="task-difficulty-input" name="difficulty" type="number" min="1" max="3" step="1" value="1" required>
+                <p class="hint">1 – lengva, 2 – vidutinė, 3 – sunki.</p>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn" id="task-submit" data-loading-label="Saugoma…">Sukurti užduotį</button>
+                <button type="button" class="btn btn-ghost" id="task-cancel" hidden>Atšaukti</button>
+              </div>
+            </form>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer id="site-footer" class="site-footer"></footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/pages/admin-tasks.js"></script>
+</body>
+</html>

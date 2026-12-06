@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MatematikaLab – mokykis matematikos spręsdamas</title>
+  <meta name="description" content="Matematikos uždavinių mokymosi sistema: temos, užduotys, automatinis įvertinimas, pažangos stebėjimas trims rolėms.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" data-mt-fonts>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+  <header id="site-header" class="site-header"></header>
+
+  <main id="main" class="site-main">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">
+            <svg class="icon icon-sm" aria-hidden="true"><use href="assets/icons.svg#icon-sparkle"></use></svg>
+            Matematika kitaip
+          </p>
+          <h1>Mokykis matematikos <span class="accent">spręsdamas</span> realias užduotis</h1>
+          <p class="lead">Nuo trupmenų iki logaritmų – rinkis temą, spręsk uždavinius ir iškart matyk rezultatą. Mokytojai ir administratoriai gali kurti turinį bei vertinti bandymus.</p>
+          <div class="hero-actions">
+            <a class="btn btn-lg" href="topics.html">
+              Pradėti mokytis
+              <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#icon-arrow-right"></use></svg>
+            </a>
+            <a class="btn btn-outline btn-lg" href="login.html">Prisijungti</a>
+          </div>
+          <ul class="hero-points">
+            <li><svg class="icon icon-sm" aria-hidden="true"><use href="assets/icons.svg#icon-check"></use></svg>Automatinis įvertinimas</li>
+            <li><svg class="icon icon-sm" aria-hidden="true"><use href="assets/icons.svg#icon-check"></use></svg>Pažangos statistika</li>
+            <li><svg class="icon icon-sm" aria-hidden="true"><use href="assets/icons.svg#icon-check"></use></svg>Trys naudotojų rolės</li>
+          </ul>
+        </div>
+        <div class="hero-figure">
+          <img class="hero-illustration" src="assets/illustrations/hero.svg" width="560" height="440" alt="Iliustracija: lenta su lygtimi, grafikas ir teisingo atsakymo kortelė">
+          <div class="floating-card card-a">
+            <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#icon-target"></use></svg>
+            <span>Tikslumas <strong>75%</strong></span>
+          </div>
+          <div class="floating-card card-b">
+            <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#icon-award"></use></svg>
+            <span>14 užduočių</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="preview-title">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Temos</p>
+            <h2 id="preview-title">Pasirinkite temą</h2>
+            <p class="lead">Šešios kryptys nuo pagrindų iki sudėtingesnių uždavinių.</p>
+          </div>
+          <a class="btn btn-outline" href="topics.html">
+            Visos temos
+            <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#icon-arrow-right"></use></svg>
+          </a>
+        </div>
+        <div class="topic-grid" id="topics-preview" aria-live="polite" aria-busy="true">
+          <div class="skeleton skeleton-card"></div>
+          <div class="skeleton skeleton-card"></div>
+          <div class="skeleton skeleton-card"></div>
+        </div>
+        <div id="topics-error" hidden></div>
+      </div>
+    </section>
+
+    <section class="section section-tight" aria-labelledby="how-title">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Kaip veikia</p>
+            <h2 id="how-title">Trys žingsniai iki rezultato</h2>
+          </div>
+        </div>
+        <div class="steps">
+          <article class="step">
+            <span class="step-number">01</span>
+            <h3>Pasirink temą</h3>
+            <p>Naršyk temas ir filtruok užduotis pagal sudėtingumą – nuo lengvų iki sunkių.</p>
+          </article>
+          <article class="step">
+            <span class="step-number">02</span>
+            <h3>Išspręsk uždavinį</h3>
+            <p>Įrašyk atsakymą ir iškart sužinok, ar jis teisingas. Atsakymą gali koreguoti mokytojas.</p>
+          </article>
+          <article class="step">
+            <span class="step-number">03</span>
+            <h3>Stebėk pažangą</h3>
+            <p>Panelėje matyk bandymų skaičių, tikslumą ir progresą pagal kiekvieną temą.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer" class="site-footer"></footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/pages/index.js"></script>
+</body>
+</html>

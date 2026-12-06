@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+
+# Aplinka ir slaptažodžiai
+.env
+.env.*
+!.env.example
+
+# Kilo / Agent Manager
+.kilo/worktrees/
+.kilo/agent-manager.json
+
+# Node (frontend be build žingsnio, bet apsaugai)
+node_modules/
+package.json
+package-lock.json
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Profilis · MatematikaLab</title>
+  <meta name="description" content="Naudotojo profilis, rolė ir administratoriaus valdymo veiksmai.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" data-mt-fonts>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+  <header id="site-header" class="site-header"></header>
+
+  <main id="main" class="site-main">
+    <div class="container">
+      <div id="profile-error" hidden></div>
+
+      <div id="profile-content">
+        <div class="page-head">
+          <div>
+            <p class="eyebrow" id="profile-eyebrow">Paskyra</p>
+            <h1 id="profile-title">Profilis</h1>
+            <p class="lead">Jūsų paskyros informacija ir rolė.</p>
+          </div>
+          <div class="btn-group">
+            <a class="btn btn-outline" href="dashboard.html">
+              <svg class="icon icon-sm" aria-hidden="true"><use href="assets/icons.svg#icon-chart"></use></svg>
+              Panelė
+            </a>
+            <a class="btn btn-outline" href="topics.html">Temos</a>
+          </div>
+        </div>
+
+        <section class="card" aria-labelledby="profile-name">
+          <div class="card-body profile-card">
+            <span class="avatar avatar-lg" id="profile-avatar" aria-hidden="true">?</span>
+            <div style="flex:1;min-width:200px">
+              <h1 id="profile-name" style="font-size:1.6rem">Kraunama…</h1>
+              <div class="row" style="margin-top:8px">
+                <span class="badge badge-primary" id="profile-role">–</span>
+                <span class="badge badge-outline" id="profile-id">#–</span>
+              </div>
+              <p class="text-subtle" style="margin-top:8px;font-size:.86rem" id="profile-created">–</p>
+            </div>
+          </div>
+        </section>
+
+        <div class="grid-sidebar" style="margin-top:24px">
+          <section class="card" aria-labelledby="profile-info-title">
+            <div class="card-head"><h2 id="profile-info-title">Paskyros informacija</h2></div>
+            <div class="card-body">
+              <dl class="definition-list">
+                <div><dt>Naudotojo ID</dt><dd id="info-id">–</dd></div>
+                <div><dt>Naudotojo vardas</dt><dd id="info-username">–</dd></div>
+                <div><dt>Rolė</dt><dd id="info-role">–</dd></div>
+                <div><dt>Sukurta</dt><dd id="info-created">–</dd></div>
+              </dl>
+            </div>
+          </section>
+
+          <aside class="stack">
+            <section class="card" id="admin-controls" hidden aria-labelledby="admin-title">
+              <div class="card-head"><h2 id="admin-title">Administravimas</h2></div>
+              <div class="card-body stack">
+                <div class="field">
+                  <label class="label" for="role-select">Naudotojo rolė</label>
+                  <select class="select" id="role-select">
+                    <option value="student">Mokinys</option>
+                    <option value="teacher">Mokytojas</option>
+                    <option value="admin">Administratorius</option>
+                  </select>
+                </div>
+                <button type="button" class="btn btn-block" id="save-role">Išsaugoti rolę</button>
+                <p class="hint" id="admin-hint"></p>
+                <hr class="divider">
+                <button type="button" class="btn btn-danger-outline btn-block" id="delete-user">
+                  <svg class="icon icon-sm" aria-hidden="true"><use href="assets/icons.svg#icon-trash"></use></svg>
+                  Pašalinti naudotoją
+                </button>
+              </div>
+            </section>
+
+            <section class="card">
+              <div class="card-body stack-sm">
+                <h2 class="card-title">Apie roles</h2>
+                <p class="card-text"><strong>Mokinys</strong> sprendžia užduotis. <strong>Mokytojas</strong> kuria užduotis ir vertina bandymus. <strong>Administratorius</strong> valdo temas, užduotis ir naudotojus.</p>
+                <a class="btn btn-outline btn-sm" id="back-to-users" href="admin-users.html" hidden>Visi naudotojai</a>
+              </div>
+            </section>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer id="site-footer" class="site-footer"></footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/pages/profile.js"></script>
+</body>
+</html>

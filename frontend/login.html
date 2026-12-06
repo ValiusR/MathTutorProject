@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prisijungti · MatematikaLab</title>
+  <meta name="description" content="Prisijunkite prie MatematikaLab mokymosi sistemos.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" data-mt-fonts>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+  <header id="site-header" class="site-header"></header>
+
+  <main id="main" class="site-main">
+    <div class="container">
+      <div class="auth-layout">
+        <section class="auth-card" aria-labelledby="login-title">
+          <p class="eyebrow">Sveiki sugrįžę</p>
+          <h1 id="login-title">Prisijungti</h1>
+          <p class="lead" style="margin-bottom:24px">Įveskite savo duomenis, kad tęstumėte mokymąsi.</p>
+
+          <div id="login-error" hidden></div>
+
+          <form id="login-form" class="form" novalidate>
+            <div class="field">
+              <label class="label" for="username">Naudotojo vardas</label>
+              <div class="input-wrap">
+                <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#icon-user"></use></svg>
+                <input class="input" id="username" name="username" type="text" autocomplete="username" minlength="3" maxlength="50" placeholder="pvz., jonas" required>
+              </div>
+            </div>
+            <div class="field">
+              <label class="label" for="password">Slaptažodis</label>
+              <div class="input-wrap">
+                <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#icon-lock"></use></svg>
+                <input class="input" id="password" name="password" type="password" autocomplete="current-password" minlength="6" maxlength="72" placeholder="Jūsų slaptažodis" required style="padding-right:52px">
+                <button type="button" class="toggle-visibility" data-toggle="password" aria-label="Rodyti slaptažodį" aria-pressed="false">
+                  <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#icon-eye"></use></svg>
+                </button>
+              </div>
+            </div>
+            <label class="check" for="remember">
+              <input type="checkbox" id="remember" name="remember" checked>
+              <span>Prisiminti mane šiame įrenginyje</span>
+            </label>
+            <button type="submit" class="btn btn-block btn-lg" id="login-submit" data-loading-label="Jungiamasi…">Prisijungti</button>
+          </form>
+
+          <p class="auth-switch">Neturite paskyros? <a href="register.html">Registruotis</a></p>
+
+          <div class="demo-accounts">
+            <h2>Demo paskyros</h2>
+            <div class="demo-list">
+              <button type="button" data-demo="jonas" data-password="jonas123"><span>Mokinys</span><code>jonas / jonas123</code></button>
+              <button type="button" data-demo="mokytojas" data-password="mokytojas123"><span>Mokytojas</span><code>mokytojas / mokytojas123</code></button>
+              <button type="button" data-demo="admin" data-password="admin123"><span>Administratorius</span><code>admin / admin123</code></button>
+            </div>
+          </div>
+        </section>
+
+        <aside class="auth-side" aria-hidden="true">
+          <span class="brand-mark" style="background:rgba(255,255,255,.16);box-shadow:none">∑</span>
+          <h2>Mokymasis be triukšmo</h2>
+          <p>Viena vieta temoms, užduotims, bandymams ir pažangai. Automatinis įvertinimas parodo rezultatą iškart.</p>
+          <div class="auth-quote">
+            „Matematika – tai ne skaičiai, o būdas mąstyti.“
+            <strong>MatematikaLab principas</strong>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer id="site-footer" class="site-footer"></footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/pages/auth-pages.js"></script>
+</body>
+</html>

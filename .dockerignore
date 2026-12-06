@@ -1,0 +1,17 @@
+.git
+.gitignore
+.gitattributes
+.env
+.env.*
+!.env.example
+__pycache__
+*.py[cod]
+.pytest_cache
+.venv
+venv
+.kilo
+docs
+postman
+Dockerfile
+.dockerignore
+README.md

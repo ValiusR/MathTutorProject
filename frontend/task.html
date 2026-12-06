@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Užduotis · MatematikaLab</title>
+  <meta name="description" content="Užduoties sprendimas, automatinis įvertinimas, bandymų istorija ir asmeninės pastabos.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" data-mt-fonts>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+  <header id="site-header" class="site-header"></header>
+
+  <main id="main" class="site-main">
+    <div class="container">
+      <nav class="meta-list" aria-label="Naršymo kelias" style="margin-bottom:16px">
+        <span><a href="topics.html">Temos</a></span>
+        <span>/</span>
+        <span><a href="#" id="crumb-topic">Tema</a></span>
+        <span>/</span>
+        <span id="crumb-task" aria-current="page">Užduotis</span>
+      </nav>
+
+      <div id="task-error" hidden></div>
+
+      <div class="task-layout" id="task-layout">
+        <div class="stack">
+          <section class="task-question" aria-labelledby="question-title">
+            <div class="row-between">
+              <div class="row">
+                <span class="badge badge-primary" id="task-difficulty">–</span>
+                <span class="badge badge-outline" id="task-id">#–</span>
+              </div>
+              <span class="text-subtle" style="font-size:.82rem">Automatinis įvertinimas</span>
+            </div>
+            <h1 id="question-title" class="question-text">Kraunama…</h1>
+
+            <div id="answer-area">
+              <form id="answer-form" class="answer-form" novalidate>
+                <div class="field">
+                  <label class="label" for="answer-input">Jūsų atsakymas</label>
+                  <input class="input" id="answer-input" name="answer" type="text" inputmode="decimal" maxlength="100" placeholder="Įrašykite atsakymą, pvz., 1.5" autocomplete="off">
+                </div>
+                <button type="submit" class="btn" id="submit-answer">Pateikti</button>
+              </form>
+            </div>
+
+            <div class="reveal-answer" id="reveal-area" hidden>
+              <button type="button" class="btn btn-outline btn-sm" id="reveal-button">
+                <svg class="icon icon-sm" aria-hidden="true"><use href="assets/icons.svg#icon-eye"></use></svg>
+                Rodyti teisingą atsakymą
+              </button>
+              <span id="reveal-value" class="answer-value" hidden></span>
+              <span class="hint" id="reveal-hint">Matoma tik mokytojui ir administratoriui.</span>
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="attempts-title">
+            <div class="card-head">
+              <h2 id="attempts-title">Bandymai</h2>
+              <span class="badge badge-outline" id="attempts-count">–</span>
+            </div>
+            <div class="card-body">
+              <ul class="attempt-list" id="attempts-list" aria-live="polite"></ul>
+              <div id="attempts-empty" hidden></div>
+            </div>
+          </section>
+        </div>
+
+        <aside class="stack">
+          <div class="card">
+            <div class="card-head"><h2>Užduoties informacija</h2></div>
+            <div class="card-body stack-sm">
+              <div class="row-between"><span class="text-subtle">Tema</span><a href="#" id="side-topic-link" class="nowrap">–</a></div>
+              <div class="row-between"><span class="text-subtle">Sudėtingumas</span><span id="side-difficulty">–</span></div>
+              <div class="row-between"><span class="text-subtle">Užduoties ID</span><span class="mono" id="side-id">–</span></div>
+              <hr class="divider">
+              <p class="card-text">Atsakymas gali būti sveikasis arba dešimtainis skaičius. Priimamas ir kablelis, ir taškas.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>Pastabos</h2></div>
+            <div class="card-body stack-sm">
+              <p class="card-text">Po bandymo galite pridėti asmeninę pastabą – ji padės prisiminti sprendimo eigą.</p>
+              <div class="meta-list">
+                <span><svg class="icon icon-sm" aria-hidden="true"><use href="assets/icons.svg#icon-info"></use></svg>Pastaba matoma tik jums ir administratoriui.</span>
+              </div>
+            </div>
+          </div>
+
+          <a class="btn btn-outline btn-block" href="topics.html">Grįžti į temų sąrašą</a>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer id="site-footer" class="site-footer"></footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/pages/task.js"></script>
+</body>
+</html>

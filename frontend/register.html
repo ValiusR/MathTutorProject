@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Registruotis · MatematikaLab</title>
+  <meta name="description" content="Susikurkite MatematikaLab paskyrą ir pradėkite spręsti matematikos uždavinius.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" data-mt-fonts>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+  <header id="site-header" class="site-header"></header>
+
+  <main id="main" class="site-main">
+    <div class="container">
+      <div class="auth-layout">
+        <section class="auth-card" aria-labelledby="register-title">
+          <p class="eyebrow">Nauja paskyra</p>
+          <h1 id="register-title">Registruotis</h1>
+          <p class="lead" style="margin-bottom:24px">Sukurkite mokinio paskyrą. Rolę vėliau gali pakeisti administratorius.</p>
+
+          <div id="register-error" hidden></div>
+
+          <form id="register-form" class="form" novalidate>
+            <div class="field">
+              <label class="label" for="username">Naudotojo vardas</label>
+              <div class="input-wrap">
+                <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#icon-user"></use></svg>
+                <input class="input" id="username" name="username" type="text" autocomplete="username" minlength="3" maxlength="50" placeholder="3–50 simbolių" required>
+              </div>
+              <p class="hint">3–50 simbolių. Vardas turi būti unikalus.</p>
+            </div>
+            <div class="field">
+              <label class="label" for="password">Slaptažodis</label>
+              <div class="input-wrap">
+                <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#icon-lock"></use></svg>
+                <input class="input" id="password" name="password" type="password" autocomplete="new-password" minlength="6" maxlength="72" placeholder="Bent 6 simboliai" required style="padding-right:52px">
+                <button type="button" class="toggle-visibility" data-toggle="password" aria-label="Rodyti slaptažodį" aria-pressed="false">
+                  <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#icon-eye"></use></svg>
+                </button>
+              </div>
+            </div>
+            <div class="field">
+              <label class="label" for="password-confirm">Pakartokite slaptažodį</label>
+              <div class="input-wrap">
+                <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#icon-lock"></use></svg>
+                <input class="input" id="password-confirm" name="password_confirm" type="password" autocomplete="new-password" minlength="6" maxlength="72" placeholder="Tas pats slaptažodis" required style="padding-right:52px">
+                <button type="button" class="toggle-visibility" data-toggle="password-confirm" aria-label="Rodyti slaptažodį" aria-pressed="false">
+                  <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#icon-eye"></use></svg>
+                </button>
+              </div>
+            </div>
+            <label class="check" for="terms">
+              <input type="checkbox" id="terms" name="terms">
+              <span>Sutinku su mokymosi taisyklėmis ir duomenų tvarkymu</span>
+            </label>
+            <label class="check" for="remember">
+              <input type="checkbox" id="remember" name="remember" checked>
+              <span>Prisiminti mane šiame įrenginyje</span>
+            </label>
+            <button type="submit" class="btn btn-block btn-lg" id="register-submit" data-loading-label="Kuriama…">Sukurti paskyrą</button>
+          </form>
+
+          <p class="auth-switch">Jau turite paskyrą? <a href="login.html">Prisijungti</a></p>
+        </section>
+
+        <aside class="auth-side" aria-hidden="true">
+          <span class="brand-mark" style="background:rgba(255,255,255,.16);box-shadow:none">∑</span>
+          <h2>Pradėk nuo pirmos užduoties</h2>
+          <p>Registracija užima mažiau nei minutę. Iš karto gausite prieigą prie temų, bandymų istorijos ir statistikos.</p>
+          <div class="auth-quote">
+            Nuo trupmenų iki logaritmų – savo tempu.
+            <strong>6 temos · 14 užduočių</strong>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer id="site-footer" class="site-footer"></footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/pages/auth-pages.js"></script>
+</body>
+</html>

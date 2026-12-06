@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Matematikos uždavinių sistemos API",
-    "description": "Mokiniai sprendžia matematikos uždavinius pagal temas ir gauna automatinį įvertinimą. Hierarchija: Tema → Užduotis → Bandymas. Rolės: svečias, mokinys (student), administratorius (admin).",
+    "description": "Mokiniai sprendžia matematikos uždavinius pagal temas ir gauna automatinį įvertinimą. Hierarchija: Tema → Užduotis → Bandymas. Rolės: svečias, mokinys (student), mokytojas (teacher), administratorius (admin).",
     "version": "1.0.0"
   },
   "paths": {
@@ -55,7 +55,7 @@
         "tags": [
           "Auth"
         ],
-        "summary": "Prisijungti (gauti access ir refresh žetonus)",
+        "summary": "Prisijungti",
         "operationId": "login",
         "requestBody": {
           "content": {
@@ -81,6 +81,9 @@
           "401": {
             "description": "Nėra arba negalioja žetonas"
           },
+          "429": {
+            "description": "Per daug nesėkmingų bandymų"
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -99,7 +102,7 @@
         "tags": [
           "Auth"
         ],
-        "summary": "Atnaujinti žetonus (refresh rotacija)",
+        "summary": "Atnaujinti žetonus",
         "operationId": "refresh",
         "requestBody": {
           "content": {
@@ -143,7 +146,7 @@
         "tags": [
           "Auth"
         ],
-        "summary": "Atsijungti (anuliuoti refresh žetoną)",
+        "summary": "Atsijungti (anuliuoja visus naudotojo žetonus)",
         "operationId": "logout",
         "requestBody": {
           "content": {
@@ -201,7 +204,91 @@
         ]
       }
     },
+    "/users/me/dashboard": {
+      "get": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Profilio panelė (User + Topic + Task + Attempt)",
+        "description": "Panaudojimo atvejis, kai resursas sukonstruojamas iš kelių esybių:\nnaudotojas + jo bandymai + temos + užduotys (agregatai).",
+        "operationId": "dashboard",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nėra arba negalioja žetonas"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
     "/users/{user_id}": {
+      "get": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Vienas naudotojas (savininkas arba admin)",
+        "operationId": "readUser",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "User Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nėra arba negalioja žetonas"
+          },
+          "403": {
+            "description": "Nepakanka teisių"
+          },
+          "404": {
+            "description": "Resursas nerastas"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
       "delete": {
         "tags": [
           "Users"
@@ -239,6 +326,146 @@
           },
           "400": {
             "description": "Negalima pašalinti savęs"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users": {
+      "get": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Naudotojų sąrašas (admin)",
+        "operationId": "listUsers",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Skip"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UserOut"
+                  },
+                  "title": "Response Listusers"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nėra arba negalioja žetonas"
+          },
+          "403": {
+            "description": "Nepakanka teisių"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/{user_id}/role": {
+      "put": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Pakeisti naudotojo rolę (admin)",
+        "operationId": "changeRole",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "User Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoleIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nėra arba negalioja žetonas"
+          },
+          "403": {
+            "description": "Nepakanka teisių"
+          },
+          "404": {
+            "description": "Resursas nerastas"
+          },
+          "400": {
+            "description": "Negalima keisti savo rolės"
           },
           "422": {
             "description": "Validation Error",
@@ -530,7 +757,7 @@
         "tags": [
           "Tasks"
         ],
-        "summary": "Visos temos užduotys (hierarchinis, viešas)",
+        "summary": "Visos temos užduotys (hierarchinis, viešas; filtras pagal sudėtingumą)",
         "operationId": "listTasks",
         "parameters": [
           {
@@ -564,6 +791,66 @@
               "default": 50,
               "title": "Limit"
             }
+          },
+          {
+            "name": "difficulty",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 3,
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Tikslus sudėtingumas (1-3)",
+              "title": "Difficulty"
+            },
+            "description": "Tikslus sudėtingumas (1-3)"
+          },
+          {
+            "name": "min_difficulty",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 3,
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Mažiausias sudėtingumas",
+              "title": "Min Difficulty"
+            },
+            "description": "Mažiausias sudėtingumas"
+          },
+          {
+            "name": "max_difficulty",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 3,
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Didžiausias sudėtingumas",
+              "title": "Max Difficulty"
+            },
+            "description": "Didžiausias sudėtingumas"
           }
         ],
         "responses": {
@@ -600,7 +887,7 @@
         "tags": [
           "Tasks"
         ],
-        "summary": "Sukurti užduotį temoje (admin)",
+        "summary": "Sukurti užduotį temoje (teacher/admin)",
         "operationId": "createTask",
         "security": [
           {
@@ -709,7 +996,7 @@
         "tags": [
           "Tasks"
         ],
-        "summary": "Redaguoti užduotį (admin)",
+        "summary": "Redaguoti užduotį (teacher/admin)",
         "operationId": "updateTask",
         "security": [
           {
@@ -773,7 +1060,7 @@
         "tags": [
           "Tasks"
         ],
-        "summary": "Pašalinti užduotį (admin)",
+        "summary": "Pašalinti užduotį (teacher/admin)",
         "operationId": "deleteTask",
         "security": [
           {
@@ -817,12 +1104,245 @@
         }
       }
     },
+    "/tasks/{task_id}/answer": {
+      "get": {
+        "tags": [
+          "Tasks"
+        ],
+        "summary": "Teisingas atsakymas (teacher/admin)",
+        "operationId": "readTaskAnswer",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Task Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskAnswerOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nėra arba negalioja žetonas"
+          },
+          "403": {
+            "description": "Nepakanka teisių"
+          },
+          "404": {
+            "description": "Resursas nerastas"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/topics/{topic_id}/tasks/{task_id}/attempts": {
+      "get": {
+        "tags": [
+          "Attempts"
+        ],
+        "summary": "Hierarchinis metodas per visus 3 objektus (student - savo, teacher/admin - visų)",
+        "operationId": "listNestedAttempts",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "topic_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Topic Id"
+            }
+          },
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Task Id"
+            }
+          },
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Skip"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "is_correct",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filtruoti pagal įvertinimą",
+              "title": "Is Correct"
+            },
+            "description": "Filtruoti pagal įvertinimą"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AttemptOut"
+                  },
+                  "title": "Response Listnestedattempts"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nėra arba negalioja žetonas"
+          },
+          "404": {
+            "description": "Resursas nerastas"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Attempts"
+        ],
+        "summary": "Pateikti atsakymą 3 lygių hierarchijoje",
+        "operationId": "createNestedAttempt",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "topic_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Topic Id"
+            }
+          },
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Task Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttemptIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttemptOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nėra arba negalioja žetonas"
+          },
+          "404": {
+            "description": "Resursas nerastas"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/tasks/{task_id}/attempts": {
       "get": {
         "tags": [
           "Attempts"
         ],
-        "summary": "Užduoties bandymai (hierarchinis; mokinys - savo, admin - visų)",
+        "summary": "Užduoties bandymai (student - savo, teacher/admin - visų)",
         "operationId": "listAttempts",
         "security": [
           {
@@ -963,7 +1483,7 @@
         "tags": [
           "Attempts"
         ],
-        "summary": "Vienas bandymas",
+        "summary": "Vienas bandymas (savininkas, teacher arba admin)",
         "operationId": "readAttempt",
         "security": [
           {
@@ -1017,7 +1537,7 @@
         "tags": [
           "Attempts"
         ],
-        "summary": "Pataisyti bandymo įvertinimą (admin)",
+        "summary": "Pataisyti bandymo įvertinimą (teacher/admin)",
         "operationId": "updateAttempt",
         "security": [
           {
@@ -1041,6 +1561,71 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/AttemptReviewIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttemptOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nėra arba negalioja žetonas"
+          },
+          "403": {
+            "description": "Nepakanka teisių"
+          },
+          "404": {
+            "description": "Resursas nerastas"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Attempts"
+        ],
+        "summary": "Redaguoti savo bandymo pastabą (savininkas arba admin)",
+        "description": "Rolės vienos nepakanka: mokinys gali redaguoti TIK savo bandymą, teacher - tik savo,\nadmin - bet kurį.",
+        "operationId": "editOwnAttempt",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "attempt_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Attempt Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttemptOwnerEditIn"
               }
             }
           }
@@ -1148,6 +1733,16 @@
       },
       "AttemptOut": {
         "properties": {
+          "_links": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "type": "object",
+            "title": "Links"
+          },
           "id": {
             "type": "integer",
             "title": "Id"
@@ -1179,6 +1774,17 @@
             ],
             "title": "Comment"
           },
+          "student_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Student Note"
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -1195,6 +1801,24 @@
           "created_at"
         ],
         "title": "AttemptOut"
+      },
+      "AttemptOwnerEditIn": {
+        "properties": {
+          "student_note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Student Note"
+          }
+        },
+        "type": "object",
+        "title": "AttemptOwnerEditIn"
       },
       "AttemptReviewIn": {
         "properties": {
@@ -1278,6 +1902,41 @@
         ],
         "title": "Body_login"
       },
+      "DashboardOut": {
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/UserOut"
+          },
+          "attempts_total": {
+            "type": "integer",
+            "title": "Attempts Total"
+          },
+          "correct_total": {
+            "type": "integer",
+            "title": "Correct Total"
+          },
+          "accuracy": {
+            "type": "number",
+            "title": "Accuracy"
+          },
+          "topics": {
+            "items": {
+              "$ref": "#/components/schemas/TopicSummary"
+            },
+            "type": "array",
+            "title": "Topics"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user",
+          "attempts_total",
+          "correct_total",
+          "accuracy",
+          "topics"
+        ],
+        "title": "DashboardOut"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -1332,8 +1991,36 @@
         ],
         "title": "RegisterIn"
       },
+      "RoleIn": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "student",
+              "teacher",
+              "admin"
+            ],
+            "title": "Role"
+          }
+        },
+        "type": "object",
+        "required": [
+          "role"
+        ],
+        "title": "RoleIn"
+      },
       "TaskAdminOut": {
         "properties": {
+          "_links": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "type": "object",
+            "title": "Links"
+          },
           "id": {
             "type": "integer",
             "title": "Id"
@@ -1364,6 +2051,19 @@
           "correct_answer"
         ],
         "title": "TaskAdminOut"
+      },
+      "TaskAnswerOut": {
+        "properties": {
+          "correct_answer": {
+            "type": "string",
+            "title": "Correct Answer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "correct_answer"
+        ],
+        "title": "TaskAnswerOut"
       },
       "TaskIn": {
         "properties": {
@@ -1401,6 +2101,16 @@
       },
       "TaskOut": {
         "properties": {
+          "_links": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "type": "object",
+            "title": "Links"
+          },
           "id": {
             "type": "integer",
             "title": "Id"
@@ -1491,6 +2201,16 @@
             "title": "Description",
             "default": ""
           },
+          "_links": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "type": "object",
+            "title": "Links"
+          },
           "id": {
             "type": "integer",
             "title": "Id"
@@ -1503,8 +2223,45 @@
         ],
         "title": "TopicOut"
       },
+      "TopicSummary": {
+        "properties": {
+          "topic": {
+            "$ref": "#/components/schemas/TopicOut"
+          },
+          "tasks_count": {
+            "type": "integer",
+            "title": "Tasks Count"
+          },
+          "attempts_count": {
+            "type": "integer",
+            "title": "Attempts Count"
+          },
+          "correct_count": {
+            "type": "integer",
+            "title": "Correct Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "topic",
+          "tasks_count",
+          "attempts_count",
+          "correct_count"
+        ],
+        "title": "TopicSummary"
+      },
       "UserOut": {
         "properties": {
+          "_links": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "type": "object",
+            "title": "Links"
+          },
           "id": {
             "type": "integer",
             "title": "Id"
