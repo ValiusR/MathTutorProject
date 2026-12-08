@@ -6,7 +6,8 @@ dizaino sistema, API mapinimas, prieinamumas, paleidimas ir testavimas.
 ## 1. Technologijos ir architektūra
 
 - **Frontend:** Vanilla HTML5, CSS3 ir JavaScript (ES2020), be rėmelių ir be build žingsnio.
-- **Servinimas:** tie patys FastAPI procesai, statiniai failai prijungti `StaticFiles` mount'u
+- **Servinimas:** produkciniame `docker compose` variante statinius failus atiduoda Nginx web
+  server, o API – Uvicorn; lokaliai (be Nginx) statiniai failai prijungti `StaticFiles` mount'u
   `main.py` failo gale (`app.mount("/", ...)`), todėl API ir UI veikia tame pačiame origin'e.
 - **Puslapiai:** keli atskiri HTML dokumentai (`frontend/*.html`), bendras `js/layout.js`
   įterpia header/footer, valdo hamburger meniu ir aktyvų navigacijos punktą.

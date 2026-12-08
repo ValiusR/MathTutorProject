@@ -30,6 +30,10 @@ if not JWT_SECRET:
 JWT_ALG = "HS256"
 ACCESS_MIN = 15
 REFRESH_DAYS = 7
+# Jei statinius failus atiduoda atskiras Nginx web serveris, API konteineris
+# gali neturėti StaticFiles mount'o. Numatytai True – patogu lokaliai paleisti
+# be Nginx (uvicorn main:app).
+SERVE_FRONTEND = os.getenv("SERVE_FRONTEND", "true").strip().lower() not in {"0", "false", "no", "off"}
 
 engine = create_engine(DATABASE_URL, pool_pre_ping=True)
 SessionLocal = sessionmaker(bind=engine, autoflush=False)
@@ -774,4 +778,6 @@ def delete_attempt(attempt_id: int, _: User = Depends(teacher_or_admin), db: Ses
 
 # Frontend (statiniai failai). SVARBU: mount'as turi būti paskutinė failo eilutė,
 # kitaip jis užgoš API maršrutus (/topics, /docs, /openapi.json).
-app.mount("/", StaticFiles(directory=Path(__file__).resolve().parent / "frontend", html=True), name="frontend")
+# Kai SERVE_FRONTEND=false, statinius failus atiduoda Nginx web serveris.
+if SERVE_FRONTEND:
+    app.mount("/", StaticFiles(directory=Path(__file__).resolve().parent / "frontend", html=True), name="frontend")

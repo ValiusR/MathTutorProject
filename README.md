@@ -4,7 +4,8 @@ FastAPI + MySQL pagrindu veikianti matematikos mokymosi sistema: temos, užduoty
 automatinis įvertinimas, mokytojo vertinimas ir trijų rolių naudotojo sąsaja.
 
 - **L1–L2:** REST API (`main.py`), autentifikacija, vaidmenų kontrolė, hypermedia, filtrai.
-- **L3:** Vanilla HTML/CSS/JS naudotojo sąsaja, aptarnaujama to paties FastAPI per `StaticFiles`.
+- **L3:** Vanilla HTML/CSS/JS naudotojo sąsaja; produkciniame `docker compose` variante statinius
+  failus atiduoda Nginx web server, lokaliai – FastAPI `StaticFiles`.
 
 ## 3 laboras – UI
 
@@ -27,9 +28,30 @@ Realizuota:
 
 ## Paleidimas
 
+Numatytoji architektūra (atitinka diegimo diagramą):
+
+`proxy` (Nginx reverse proxy) → `web` (Nginx web server) → `api` (Uvicorn + FastAPI) → `db` (MySQL).
+
 ```bash
-docker compose up -d
-cp .env.example .env                 # Windows: copy .env.example .env
+copy .env.example .env               # Windows
+docker compose up -d --build
+docker compose exec api python seed.py
+```
+
+- UI: <http://localhost:8080/>
+- Swagger UI: <http://localhost:8080/docs>
+- OpenAPI: <http://localhost:8080/openapi.json> (kopija – `openapi.json`)
+
+`web` atiduoda `frontend/` failus ir proxina API prefiksus (`/auth`, `/users`, `/topics`,
+`/tasks`, `/attempts`, `/docs`, `/openapi.json`) į `api`. `api` konteineryje nustatyta
+`SERVE_FRONTEND=false`, todėl FastAPI `StaticFiles` mount'o neturi. Nginx konfigūracijos:
+`nginx/reverse-proxy.conf` ir `nginx/web.conf`.
+
+### Paleidimas be Nginx (vienas procesas)
+
+```bash
+docker compose up -d db
+copy .env.example .env               # Windows
 pip install -r requirements.txt
 python seed.py
 uvicorn main:app --reload
@@ -37,7 +59,8 @@ uvicorn main:app --reload
 
 - UI: <http://localhost:8000/>
 - Swagger UI: <http://localhost:8000/docs>
-- OpenAPI: <http://localhost:8000/openapi.json> (kopija – `openapi.json`)
+
+Šiuo atveju `SERVE_FRONTEND` numatytai `true`, todėl statinius failus atiduoda FastAPI.
 - API specifikacija su pavyzdžiais: [`api-spec.yaml`](api-spec.yaml)
 
 `seed.py` įkelia 4 naudotojus (trys rolės), 6 temas (>5), 14 užduočių ir 8 bandymus (>5).
@@ -131,6 +154,13 @@ Esminiai resursai grąžina `_links` (self, tėvas, vaikai), pvz., tema:
 
 ## Diegimas Azure (F7 – atliekama su Azure paskyra)
 
+> **Pastaba dėl architektūros:** numatytasis `docker-compose.yml` turi 4 servisus
+> (Nginx reverse proxy, Nginx web server, Uvicorn API, MySQL). Azure App Service
+> (single container) tokios topologijos nepaleidžia – tam naudokite **Azure Container Apps**
+> (multi-container) arba **Azure VM + `docker compose`**. Žemiau pateiktos App Service
+> instrukcijos galioja supaprastintam vieno konteinerio variantui (`SERVE_FRONTEND=true`,
+> Nginx nenaudojamas).
+
 Paruošta:
 
 - `Dockerfile` – Python 3.12 + `uvicorn` su **vienu worker'iu** (login bandymų skaitiklis
@@ -189,6 +219,10 @@ Pastabos:
 ## Testavimas
 
 - `python -m py_compile main.py seed.py`
+- Nginx konfigūracijų validacija: `docker compose exec web nginx -t` ir
+  `docker compose exec proxy nginx -t`.
+- Per proxy: UI, `/docs`, `/openapi.json`, statika su `Cache-Control: no-cache`,
+  `/auth/login` ir `/users/me` su žetonu.
 - API + statinio serviravimo smoke testai: 12 puslapių, CSS/JS/SVG asset'ai, `/docs` ir
   `/openapi.json`, visų endpointų 200/201/204/401/403/404/409/422/429 atvejai.
 - UI end-to-end (Chrome/Playwright): studento bandymas → rezultato modalas; mokytojo pastaba,
