@@ -1,5 +1,5 @@
 (function () {
-  const state = { topics: [], tasks: [], topicId: null, editingId: null };
+  const state = { topics: [], tasks: [], topicId: null };
 
   function item(task) {
     return '<li class="admin-item">' +
@@ -17,6 +17,11 @@
       "</div></li>";
   }
 
+  function setNewEnabled() {
+    const button = document.getElementById("task-new");
+    if (button) button.disabled = !state.topicId;
+  }
+
   function renderTasks() {
     const list = document.getElementById("task-list");
     const empty = document.getElementById("task-empty");
@@ -27,7 +32,7 @@
       empty.innerHTML = UI.emptyState({
         icon: "task",
         title: "Užduočių nėra",
-        text: "Šioje temoje dar nėra užduočių. Sukurkite pirmą dešinėje esančioje formoje."
+        text: "Šioje temoje dar nėra užduočių. Sukurkite pirmą paspaudę mygtuką „Nauja užduotis“."
       });
       return;
     }
@@ -46,6 +51,7 @@
   async function loadTasks() {
     const list = document.getElementById("task-list");
     const errorBox = document.getElementById("admin-error");
+    setNewEnabled();
     if (!state.topicId) return;
     list.innerHTML = '<li class="skeleton skeleton-line w-60"></li><li class="skeleton skeleton-card"></li>';
     try {
@@ -66,6 +72,7 @@
     try {
       state.topics = await API.request("/topics?skip=0&limit=100", { auth: false });
       if (!state.topics.length) {
+        state.topicId = null;
         select.innerHTML = '<option value="">Nėra temų</option>';
         document.getElementById("task-list").innerHTML = "";
         document.getElementById("task-empty").hidden = false;
@@ -75,6 +82,7 @@
           text: "Užduotys kuriamos temų viduje. Eikite į temų valdymą ir sukurkite bent vieną temą.",
           action: '<a class="btn btn-outline" href="admin-topics.html">Temų valdymas</a>'
         });
+        setNewEnabled();
         return;
       }
       const params = new URLSearchParams(window.location.search);
@@ -86,6 +94,7 @@
       }).join("");
       select.value = String(state.topicId);
       errorBox.hidden = true;
+      setNewEnabled();
       await loadTasks();
     } catch (error) {
       errorBox.hidden = false;
@@ -94,40 +103,109 @@
     }
   }
 
-  function resetForm() {
-    state.editingId = null;
-    document.getElementById("task-form").reset();
-    document.getElementById("task-id").value = "";
-    document.getElementById("task-difficulty-input").value = "1";
-    document.getElementById("task-form-title").textContent = "Nauja užduotis";
-    document.getElementById("form-mode").textContent = "Kūrimas";
-    document.getElementById("task-submit").textContent = "Sukurti užduotį";
-    document.getElementById("task-cancel").hidden = true;
-    UI.clearFormErrors(document.getElementById("task-form"));
+  function openForm(task, correctAnswer) {
+    const editing = Boolean(task);
+    const form = document.createElement("form");
+    form.className = "form";
+    form.noValidate = true;
+    form.innerHTML =
+      '<div class="field">' +
+        '<label class="label" for="task-question-input">Klausimas <span class="optional">privalomas</span></label>' +
+        '<textarea class="textarea" id="task-question-input" name="question" rows="4" placeholder="Pvz., Išspręskite: 2x + 6 = 14. x = ?" required></textarea>' +
+      "</div>" +
+      '<div class="field">' +
+        '<label class="label" for="task-answer-input">Teisingas atsakymas <span class="optional">privalomas</span></label>' +
+        '<input class="input" id="task-answer-input" name="correct_answer" type="text" maxlength="100" placeholder="Pvz., 4" required>' +
+        '<p class="hint">Matomas tik mokytojui ir administratoriui. Lyginant priimamas kablelis ir taškas.</p>' +
+      "</div>" +
+      '<div class="field">' +
+        '<label class="label" for="task-difficulty-input">Sudėtingumas (1–3)</label>' +
+        '<input class="input" id="task-difficulty-input" name="difficulty" type="number" min="1" max="3" step="1" value="1" required>' +
+        '<p class="hint">Įveskite skaičių nuo 1 iki 3.</p>' +
+      "</div>";
+
+    const questionInput = form.elements.namedItem("question");
+    const answerInput = form.elements.namedItem("correct_answer");
+    const difficultyInput = form.elements.namedItem("difficulty");
+
+    if (editing) {
+      questionInput.value = task.question;
+      answerInput.value = correctAnswer || "";
+      difficultyInput.value = String(task.difficulty);
+    }
+
+    form.addEventListener("submit", function (event) { event.preventDefault(); });
+
+    UI.openModal({
+      title: editing ? "Redaguoti užduotį #" + task.id : "Nauja užduotis",
+      body: form,
+      actions: [
+        { label: "Atšaukti", variant: "outline" },
+        {
+          label: editing ? "Atnaujinti" : "Sukurti",
+          variant: "primary",
+          onClick: async function () {
+            UI.clearFormErrors(form);
+            if (!state.topicId) {
+              UI.toast("Pirmiausia pasirinkite temą.", "warning");
+              return false;
+            }
+
+            const question = questionInput.value.trim();
+            const answer = answerInput.value.trim();
+            const difficulty = parseInt(difficultyInput.value, 10);
+
+            if (!question) {
+              UI.setFieldError(questionInput, "Įveskite klausimą.");
+              questionInput.focus();
+              return false;
+            }
+            if (!answer) {
+              UI.setFieldError(answerInput, "Įveskite teisingą atsakymą.");
+              answerInput.focus();
+              return false;
+            }
+            if ([1, 2, 3].indexOf(difficulty) === -1) {
+              UI.setFieldError(difficultyInput, "Pasirinkite sudėtingumą nuo 1 iki 3.");
+              difficultyInput.focus();
+              return false;
+            }
+
+            const payload = { question: question, correct_answer: answer, difficulty: difficulty };
+            try {
+              if (editing) {
+                await API.request("/tasks/" + task.id, { method: "PUT", body: payload });
+                UI.toast("Užduotis atnaujinta", "success");
+              } else {
+                await API.request("/topics/" + state.topicId + "/tasks", { method: "POST", body: payload });
+                UI.toast("Užduotis sukurta", "success");
+              }
+              await loadTasks();
+              return true;
+            } catch (error) {
+              const message = UI.applyApiError(form, error);
+              UI.toast(message, "error");
+              return false;
+            }
+          }
+        }
+      ],
+      onOpen: function () { questionInput.focus(); }
+    });
   }
 
   async function startEdit(task, trigger) {
     if (trigger) trigger.disabled = true;
-    state.editingId = task.id;
-    document.getElementById("task-id").value = String(task.id);
-    document.getElementById("task-question").value = task.question;
-    document.getElementById("task-difficulty-input").value = String(task.difficulty);
-    document.getElementById("task-answer").value = "";
-    document.getElementById("task-form-title").textContent = "Redaguoti užduotį #" + task.id;
-    document.getElementById("form-mode").textContent = "Redagavimas";
-    document.getElementById("task-submit").textContent = "Atnaujinti užduotį";
-    document.getElementById("task-cancel").hidden = false;
-    UI.clearFormErrors(document.getElementById("task-form"));
+    let answer = "";
     try {
       const data = await API.request("/tasks/" + task.id + "/answer");
-      document.getElementById("task-answer").value = data.correct_answer;
+      answer = data.correct_answer;
     } catch (error) {
-      UI.toast("Nepavyko gauti teisingo atsakymo: " + API.errorMessage(error), "error");
+      UI.toast("Nepavyko įkelti teisingo atsakymo: " + API.errorMessage(error), "warning");
     } finally {
       if (trigger) trigger.disabled = false;
     }
-    document.getElementById("task-form").scrollIntoView({ behavior: "smooth", block: "start" });
-    document.getElementById("task-question").focus();
+    openForm(task, answer);
   }
 
   async function remove(task) {
@@ -140,7 +218,6 @@
     try {
       await API.request("/tasks/" + task.id, { method: "DELETE" });
       UI.toast("Užduotis pašalinta", "success");
-      if (state.editingId === task.id) resetForm();
       loadTasks();
     } catch (error) {
       UI.toast(API.errorMessage(error), "error");
@@ -149,71 +226,20 @@
 
   function init() {
     if (!Auth.requireAuth(["teacher", "admin"])) return;
-    const form = document.getElementById("task-form");
-    const question = document.getElementById("task-question");
-    const answer = document.getElementById("task-answer");
-    const difficulty = document.getElementById("task-difficulty-input");
     const topicSelect = document.getElementById("topic-select");
-    document.getElementById("task-cancel").addEventListener("click", resetForm);
 
     topicSelect.addEventListener("change", function () {
       state.topicId = parseInt(topicSelect.value, 10) || null;
-      resetForm();
+      setNewEnabled();
       loadTasks();
     });
 
-    form.addEventListener("submit", async function (event) {
-      event.preventDefault();
-      UI.clearFormErrors(form);
+    document.getElementById("task-new").addEventListener("click", function () {
       if (!state.topicId) {
         UI.toast("Pirmiausia pasirinkite temą.", "warning");
         return;
       }
-      const questionValue = question.value.trim();
-      const answerValue = answer.value.trim();
-      if (!questionValue) {
-        UI.setFieldError(question, "Įveskite klausimą.");
-        question.focus();
-        return;
-      }
-      if (!answerValue) {
-        UI.setFieldError(answer, "Įveskite teisingą atsakymą.");
-        answer.focus();
-        return;
-      }
-      const difficultyValue = parseInt(difficulty.value, 10);
-      if ([1, 2, 3].indexOf(difficultyValue) === -1) {
-        UI.setFieldError(difficulty, "Pasirinkite sudėtingumą nuo 1 iki 3.");
-        difficulty.focus();
-        return;
-      }
-      const payload = {
-        question: questionValue,
-        correct_answer: answerValue,
-        difficulty: difficultyValue
-      };
-      const button = document.getElementById("task-submit");
-      UI.loadingButton(button, true);
-      let saved = false;
-      try {
-        if (state.editingId) {
-          await API.request("/tasks/" + state.editingId, { method: "PUT", body: payload });
-          UI.toast("Užduotis atnaujinta", "success");
-        } else {
-          await API.request("/topics/" + state.topicId + "/tasks", { method: "POST", body: payload });
-          UI.toast("Užduotis sukurta", "success");
-        }
-        saved = true;
-      } catch (error) {
-        const message = UI.applyApiError(form, error);
-        UI.toast(message, "error");
-      } finally {
-        UI.loadingButton(button, false);
-        if (saved) {
-          resetForm();
-          loadTasks();
-        }
-      }
+      openForm(null, "");
     });
 
     loadTopics();

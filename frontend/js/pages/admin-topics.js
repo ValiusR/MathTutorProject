@@ -1,5 +1,5 @@
 (function () {
-  const state = { topics: [], editingId: null };
+  const state = { topics: [] };
 
   function item(topic) {
     const description = topic.description || "Aprašymo nėra.";
@@ -20,14 +20,14 @@
   function render() {
     const list = document.getElementById("topic-list");
     const empty = document.getElementById("topic-empty");
-    document.getElementById("topic-count").textContent = state.topics.length + " " + UI.plural(state.topics.length, ["tema", "temos", "temu"]);
+    document.getElementById("topic-count").textContent = state.topics.length + " " + UI.plural(state.topics.length, ["tema", "temos", "temų"]);
     if (!state.topics.length) {
       list.innerHTML = "";
       empty.hidden = false;
       empty.innerHTML = UI.emptyState({
         icon: "book",
         title: "Temų dar nėra",
-        text: "Sukurkite pirmą temą dešinėje esančioje formoje."
+        text: "Sukurkite pirmą temą paspaudę mygtuką „Nauja tema“."
       });
       return;
     }
@@ -35,7 +35,7 @@
     list.innerHTML = state.topics.map(item).join("");
     list.querySelectorAll('[data-action="edit"]').forEach(function (btn) {
       const topic = state.topics.find(function (t) { return String(t.id) === btn.dataset.id; });
-      btn.addEventListener("click", function () { startEdit(topic); });
+      btn.addEventListener("click", function () { openForm(topic); });
     });
     list.querySelectorAll('[data-action="delete"]').forEach(function (btn) {
       const topic = state.topics.find(function (t) { return String(t.id) === btn.dataset.id; });
@@ -56,30 +56,77 @@
     }
   }
 
-  function resetForm() {
-    state.editingId = null;
-    document.getElementById("topic-form").reset();
-    document.getElementById("topic-id").value = "";
-    document.getElementById("form-title").textContent = "Nauja tema";
-    document.getElementById("form-mode").textContent = "Kūrimas";
-    document.getElementById("topic-submit").textContent = "Sukurti temą";
-    document.getElementById("topic-cancel").hidden = true;
-    UI.clearFormErrors(document.getElementById("topic-form"));
-  }
+  function openForm(topic) {
+    const editing = Boolean(topic);
+    const form = document.createElement("form");
+    form.className = "form";
+    form.noValidate = true;
+    form.innerHTML =
+      '<div class="field">' +
+        '<label class="label" for="topic-title-input">Pavadinimas <span class="optional">privalomas</span></label>' +
+        '<input class="input" id="topic-title-input" name="title" type="text" maxlength="100" placeholder="Pvz., Trupmenos" required>' +
+        '<p class="hint">1–100 simbolių, unikalus pavadinimas.</p>' +
+      "</div>" +
+      '<div class="field">' +
+        '<label class="label" for="topic-description-input">Aprašymas <span class="optional">neprivalomas</span></label>' +
+        '<textarea class="textarea" id="topic-description-input" name="description" maxlength="2000" placeholder="Trumpas temos aprašymas mokiniams"></textarea>' +
+        '<p class="hint">Iki 2000 simbolių.</p>' +
+      "</div>";
 
-  function startEdit(topic) {
-    state.editingId = topic.id;
-    const form = document.getElementById("topic-form");
-    document.getElementById("topic-id").value = String(topic.id);
-    document.getElementById("topic-title-input").value = topic.title;
-    document.getElementById("topic-description-input").value = topic.description || "";
-    document.getElementById("form-title").textContent = "Redaguoti temą #" + topic.id;
-    document.getElementById("form-mode").textContent = "Redagavimas";
-    document.getElementById("topic-submit").textContent = "Atnaujinti temą";
-    document.getElementById("topic-cancel").hidden = false;
-    UI.clearFormErrors(form);
-    document.getElementById("topic-form").scrollIntoView({ behavior: "smooth", block: "start" });
-    document.getElementById("topic-title-input").focus();
+    const titleInput = form.elements.namedItem("title");
+    const descriptionInput = form.elements.namedItem("description");
+    if (editing) {
+      titleInput.value = topic.title;
+      descriptionInput.value = topic.description || "";
+    }
+
+    form.addEventListener("submit", function (event) { event.preventDefault(); });
+
+    UI.openModal({
+      title: editing ? "Redaguoti temą #" + topic.id : "Nauja tema",
+      body: form,
+      actions: [
+        { label: "Atšaukti", variant: "outline" },
+        {
+          label: editing ? "Atnaujinti" : "Sukurti",
+          variant: "primary",
+          onClick: async function () {
+            UI.clearFormErrors(form);
+            const title = titleInput.value.trim();
+            const description = descriptionInput.value.trim();
+
+            if (!title) {
+              UI.setFieldError(titleInput, "Įveskite temos pavadinimą.");
+              titleInput.focus();
+              return false;
+            }
+            if (description.length > 2000) {
+              UI.setFieldError(descriptionInput, "Aprašymas per ilgas (iki 2000).");
+              descriptionInput.focus();
+              return false;
+            }
+
+            try {
+              if (editing) {
+                await API.request("/topics/" + topic.id, { method: "PUT", body: { title: title, description: description } });
+                UI.toast("Tema atnaujinta", "success");
+              } else {
+                await API.request("/topics", { method: "POST", body: { title: title, description: description } });
+                UI.toast("Tema sukurta", "success");
+              }
+              await load();
+              return true;
+            } catch (error) {
+              const message = UI.applyApiError(form, error);
+              UI.toast(message, "error");
+              if (error && error.status === 409) UI.setFieldError(titleInput, "Toks pavadinimas jau egzistuoja.");
+              return false;
+            }
+          }
+        }
+      ],
+      onOpen: function () { titleInput.focus(); }
+    });
   }
 
   async function remove(topic) {
@@ -92,7 +139,6 @@
     try {
       await API.request("/topics/" + topic.id, { method: "DELETE" });
       UI.toast("Tema pašalinta", "success");
-      if (state.editingId === topic.id) resetForm();
       load();
     } catch (error) {
       UI.toast(API.errorMessage(error), "error");
@@ -101,49 +147,7 @@
 
   function init() {
     if (!Auth.requireAuth(["admin"])) return;
-    const form = document.getElementById("topic-form");
-    const titleInput = document.getElementById("topic-title-input");
-    document.getElementById("topic-cancel").addEventListener("click", resetForm);
-
-    form.addEventListener("submit", async function (event) {
-      event.preventDefault();
-      UI.clearFormErrors(form);
-      const title = titleInput.value.trim();
-      const description = document.getElementById("topic-description-input").value.trim();
-      if (!title) {
-        UI.setFieldError(titleInput, "Įveskite temos pavadinimą.");
-        titleInput.focus();
-        return;
-      }
-      if (description.length > 2000) {
-        UI.setFieldError(document.getElementById("topic-description-input"), "Aprašymas per ilgas (iki 2000).");
-        return;
-      }
-      const button = document.getElementById("topic-submit");
-      UI.loadingButton(button, true);
-      let saved = false;
-      try {
-        if (state.editingId) {
-          await API.request("/topics/" + state.editingId, { method: "PUT", body: { title: title, description: description } });
-          UI.toast("Tema atnaujinta", "success");
-        } else {
-          await API.request("/topics", { method: "POST", body: { title: title, description: description } });
-          UI.toast("Tema sukurta", "success");
-        }
-        saved = true;
-      } catch (error) {
-        const message = UI.applyApiError(form, error);
-        UI.toast(message, "error");
-        if (error && error.status === 409) UI.setFieldError(titleInput, "Toks pavadinimas jau egzistuoja.");
-      } finally {
-        UI.loadingButton(button, false);
-        if (saved) {
-          resetForm();
-          load();
-        }
-      }
-    });
-
+    document.getElementById("topic-new").addEventListener("click", function () { openForm(null); });
     load();
   }
 

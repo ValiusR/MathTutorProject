@@ -22,53 +22,28 @@
           <h1>Temų valdymas</h1>
           <p class="lead">Kurkite, redaguokite ir šalinkite matematikos temas. Pavadinimas turi būti unikalus.</p>
         </div>
-        <span class="badge badge-primary" id="topic-count" aria-live="polite">Kraunama…</span>
+        <div class="row">
+          <span class="badge badge-primary" id="topic-count" aria-live="polite">Kraunama…</span>
+          <button type="button" class="btn" id="topic-new">Nauja tema</button>
+        </div>
       </div>
 
       <div id="admin-error" hidden></div>
 
-      <div class="admin-split">
-        <section class="card" aria-labelledby="topic-list-title">
-          <div class="card-head">
-            <h2 id="topic-list-title">Temų sąrašas</h2>
-            <a class="btn btn-sm btn-outline" href="topics.html">Viešas sąrašas</a>
-          </div>
-          <div class="card-body">
-            <ul class="admin-list" id="topic-list" aria-live="polite">
-              <li class="skeleton skeleton-line w-60"></li>
-              <li class="skeleton skeleton-line"></li>
-              <li class="skeleton skeleton-line w-40"></li>
-            </ul>
-            <div id="topic-empty" hidden></div>
-          </div>
-        </section>
-
-        <section class="card" aria-labelledby="form-title">
-          <div class="card-head">
-            <h2 id="form-title">Nauja tema</h2>
-            <span class="badge badge-outline" id="form-mode">Kūrimas</span>
-          </div>
-          <div class="card-body">
-            <form class="form" id="topic-form" novalidate>
-              <input type="hidden" id="topic-id" name="id" value="">
-              <div class="field">
-                <label class="label" for="topic-title-input">Pavadinimas <span class="optional">privalomas</span></label>
-                <input class="input" id="topic-title-input" name="title" type="text" maxlength="100" placeholder="Pvz., Trupmenos" required>
-                <p class="hint">1–100 simbolių, unikalus pavadinimas.</p>
-              </div>
-              <div class="field">
-                <label class="label" for="topic-description-input">Aprašymas <span class="optional">neprivalomas</span></label>
-                <textarea class="textarea" id="topic-description-input" name="description" maxlength="2000" placeholder="Trumpas temos aprašymas mokiniams"></textarea>
-                <p class="hint">Iki 2000 simbolių.</p>
-              </div>
-              <div class="form-actions">
-                <button type="submit" class="btn" id="topic-submit" data-loading-label="Saugoma…">Sukurti temą</button>
-                <button type="button" class="btn btn-ghost" id="topic-cancel" hidden>Atšaukti</button>
-              </div>
-            </form>
-          </div>
-        </section>
-      </div>
+      <section class="card" aria-labelledby="topic-list-title">
+        <div class="card-head">
+          <h2 id="topic-list-title">Temų sąrašas</h2>
+          <a class="btn btn-sm btn-outline" href="topics.html">Viešas sąrašas</a>
+        </div>
+        <div class="card-body">
+          <ul class="admin-list" id="topic-list" aria-live="polite">
+            <li class="skeleton skeleton-line w-60"></li>
+            <li class="skeleton skeleton-line"></li>
+            <li class="skeleton skeleton-line w-40"></li>
+          </ul>
+          <div id="topic-empty" hidden></div>
+        </div>
+      </section>
     </div>
   </main>
 

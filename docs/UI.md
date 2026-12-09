@@ -161,14 +161,14 @@ be mobile versijų):
 ### 5.8 Temų valdymas (`admin-topics.html`, admin)
 
 - `GET /topics?limit=100`, `POST /topics`, `PUT /topics/{id}`, `DELETE /topics/{id}`.
-- Forma: `text` (pavadinimas) + `textarea` (aprašymas); 409 rodomas ties lauku ir toast.
-- Redagavimas užpildo formą; šalinimas – patvirtinimo modalas.
+- Kūrimo / redagavimo modalas: `text` (pavadinimas) + `textarea` (aprašymas); 409 rodomas ties lauku ir toast.
+- Redagavimas užpildo tą patį modalą; šalinimas – patvirtinimo modalas.
 
 ### 5.9 Užduočių valdymas (`admin-tasks.html`, teacher/admin)
 
-- Temos `select` → `GET /topics/{id}/tasks`; forma: `textarea` (klausimas),
+- Temos `select` → `GET /topics/{id}/tasks`; kūrimo / redagavimo modalas: `textarea` (klausimas),
   `text` (teisingas atsakymas), `number` (sudėtingumas 1–3).
-- Redaguojant `GET /tasks/{id}/answer` užpildo teisingą atsakymą.
+- Redaguojant `GET /tasks/{id}/answer` užpildo modalą teisingu atsakymu.
 - `POST /topics/{id}/tasks`, `PUT /tasks/{id}`, `DELETE /tasks/{id}`.
 
 ### 5.10 Naudotojai (`admin-users.html`, admin)
